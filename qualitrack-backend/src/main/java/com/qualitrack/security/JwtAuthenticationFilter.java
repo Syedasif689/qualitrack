@@ -29,8 +29,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public JwtAuthenticationFilter(
             JwtService jwtService,
             UserRepository userRepository) {
+
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+    }
+
+    // Skip JWT processing for public authentication endpoints
+    // and browser CORS preflight requests.
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        String path = request.getServletPath();
+
+        return request.getMethod().equalsIgnoreCase("OPTIONS")
+                || path.startsWith("/api/auth/");
     }
 
     @Override
@@ -40,24 +52,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        final String authHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
+        // Continue normally when no JWT is provided.
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        final String token = authHeader.substring(7);
+        String token = authHeader.substring(7);
 
         try {
+
             String email = jwtService.extractUsername(token);
 
             if (email != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
+                    SecurityContextHolder.getContext()
+                            .getAuthentication() == null) {
 
-                User user = userRepository.findByEmail(email).orElse(null);
+                User user = userRepository.findByEmail(email)
+                        .orElse(null);
 
-                if (user != null && jwtService.isTokenValid(token, user)) {
+                if (user != null &&
+                        jwtService.isTokenValid(token, user)) {
 
                     var authorities = List.of(
                             new SimpleGrantedAuthority(
@@ -66,11 +83,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     );
 
                     var authentication =
-        new UsernamePasswordAuthenticationToken(
-                user.getEmail(),
-                null,
-                authorities
-        );
+                            new UsernamePasswordAuthenticationToken(
+                                    user.getEmail(),
+                                    null,
+                                    authorities
+                            );
 
                     authentication.setDetails(
                             new WebAuthenticationDetailsSource()
@@ -83,7 +100,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (JwtException | IllegalArgumentException exception) {
+
             SecurityContextHolder.clearContext();
+
         }
 
         filterChain.doFilter(request, response);

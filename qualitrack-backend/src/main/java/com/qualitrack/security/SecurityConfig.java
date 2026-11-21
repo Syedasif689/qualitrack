@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 @EnableWebSecurity
@@ -31,9 +32,10 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5500")
-        );
+       configuration.setAllowedOrigins(List.of(
+    "http://localhost:5500",
+    "https://qualitrack-beta.vercel.app"
+));
 
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
@@ -66,11 +68,23 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                .anyRequest().authenticated()
-            )
+           .authorizeHttpRequests(auth -> auth
+
+    // Allow browser preflight requests
+    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+    // Allow registration and login
+    .requestMatchers("/api/auth/**").permitAll()
+
+    // Allow Spring Boot internal error dispatches
+    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+    // Allow the error endpoint
+    .requestMatchers("/error").permitAll()
+
+    // Protect all remaining endpoints
+    .anyRequest().authenticated()
+)
 
             .addFilterBefore(
                 jwtAuthenticationFilter,
