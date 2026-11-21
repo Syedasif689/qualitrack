@@ -1,7 +1,7 @@
 
-// =========================================================
-// QUALITRACK REGISTRATION — connected to Spring Boot
-// =========================================================
+/* =========================================================
+   QUALITRACK REGISTRATION — Spring Boot Integration
+========================================================= */
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,6 +18,8 @@ const registerForm = $("registerForm");
 function attachPasswordToggle(inputId, buttonId) {
     const input = $(inputId);
     const button = $(buttonId);
+
+    if (!input || !button) return;
 
     button.addEventListener("click", () => {
         const showing = input.type === "text";
@@ -43,7 +45,11 @@ attachPasswordToggle("confirmPassword", "confirmToggle");
 
 function setError(inputId, errorId, message) {
     const input = $(inputId);
-    $(errorId).textContent = message;
+    const errorElement = $(errorId);
+
+    if (!input || !errorElement) return;
+
+    errorElement.textContent = message;
 
     const wrap = input.closest(".input-wrap");
 
@@ -68,8 +74,13 @@ function passwordScore(password) {
     let score = 0;
 
     if (password.length >= 8) score++;
-    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) {
+        score++;
+    }
+
     if (/\d/.test(password)) score++;
+
     if (/[^A-Za-z0-9]/.test(password)) score++;
 
     return score;
@@ -82,8 +93,19 @@ function updateStrength() {
     const bars = document.querySelectorAll(".strength-track span");
     const label = $("strengthLabel");
 
-    const colors = ["#ff7b83", "#ffbd69", "#64a6ff", "#58dfb0"];
-    const labels = ["Weak", "Fair", "Good", "Strong"];
+    const colors = [
+        "#ff7b83",
+        "#ffbd69",
+        "#64a6ff",
+        "#58dfb0"
+    ];
+
+    const labels = [
+        "Weak",
+        "Fair",
+        "Good",
+        "Strong"
+    ];
 
     bars.forEach((bar, index) => {
         bar.style.background =
@@ -92,8 +114,15 @@ function updateStrength() {
                 : "rgba(174, 190, 255, .16)";
     });
 
-    label.textContent = score ? labels[score - 1] : "No rating";
-    label.style.color = score ? colors[score - 1] : "#77819b";
+    if (label) {
+        label.textContent = score
+            ? labels[score - 1]
+            : "No rating";
+
+        label.style.color = score
+            ? colors[score - 1]
+            : "#77819b";
+    }
 }
 
 $("password").addEventListener("input", updateStrength);
@@ -103,6 +132,7 @@ $("password").addEventListener("input", updateStrength);
 // =========================================================
 
 registerForm.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     // Clear previous errors
@@ -120,21 +150,22 @@ registerForm.addEventListener("submit", async (event) => {
     $("termsError").textContent = "";
     $("formMessage").textContent = "";
 
-    // Get form values
+    // Read form values
     const name = $("fullName").value.trim();
-    const email = $("email").value.trim();
+    const email = $("email").value.trim().toLowerCase();
     const password = $("password").value;
     const confirmPassword = $("confirmPassword").value;
 
     let valid = true;
 
     // Name validation
-    if (name.length < 2) {
+    if (name.length < 2 || name.length > 100) {
         setError(
             "fullName",
             "nameError",
-            "Enter your name (at least 2 characters)."
+            "Name must contain 2 to 100 characters."
         );
+
         valid = false;
     }
 
@@ -145,13 +176,16 @@ registerForm.addEventListener("submit", async (event) => {
             "emailError",
             "Please enter your email address."
         );
+
         valid = false;
-    } else if (!isValidEmail(email)) {
+
+    } else if (!isValidEmail(email) || email.length > 150) {
         setError(
             "email",
             "emailError",
             "Enter a valid email address."
         );
+
         valid = false;
     }
 
@@ -166,25 +200,29 @@ registerForm.addEventListener("submit", async (event) => {
         setError(
             "password",
             "passwordError",
-            "Use 8–72 characters with uppercase, lowercase, and at least one number."
+            "Use 8–72 characters with uppercase, lowercase and at least one number."
         );
+
         valid = false;
     }
 
-    // Confirm password validation
+    // Confirm password
     if (!confirmPassword) {
         setError(
             "confirmPassword",
             "confirmError",
             "Please confirm your password."
         );
+
         valid = false;
+
     } else if (password !== confirmPassword) {
         setError(
             "confirmPassword",
             "confirmError",
             "Passwords do not match."
         );
+
         valid = false;
     }
 
@@ -198,7 +236,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     if (!valid) return;
 
-    // Disable submit button during API request
+    // Disable submit button
     const submitButton = registerForm.querySelector(
         'button[type="submit"]'
     );
@@ -210,7 +248,8 @@ registerForm.addEventListener("submit", async (event) => {
     $("formMessage").textContent = "Creating your account...";
 
     try {
-        // Send registration request to Spring Boot
+
+        // Send registration request
         const response = await fetch(
             `${API_BASE_URL}/auth/register`,
             {
@@ -226,18 +265,25 @@ registerForm.addEventListener("submit", async (event) => {
             }
         );
 
-        // Safely read backend response
+        // Read response safely
         const responseText = await response.text();
+
+        console.log("Registration HTTP Status:", response.status);
+        console.log("Registration Response:", responseText);
 
         let data = {};
 
-        try {
-            data = responseText ? JSON.parse(responseText) : {};
-        } catch {
-            data = {};
+        if (responseText) {
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                data = {
+                    message: responseText
+                };
+            }
         }
 
-        // Handle backend errors
+        // Handle unsuccessful response
         if (!response.ok) {
 
             if (response.status === 409) {
@@ -249,13 +295,28 @@ registerForm.addEventListener("submit", async (event) => {
             if (response.status === 400) {
                 throw new Error(
                     data.message ||
-                    "Please check your registration details."
+                    data.detail ||
+                    "Invalid registration details."
                 );
             }
 
             if (response.status === 403) {
                 throw new Error(
-                    "Access denied. Check your backend security and CORS configuration."
+                    "The backend rejected this request (403 Forbidden). Check Spring Security and CORS configuration."
+                );
+            }
+
+            if (response.status === 404) {
+                throw new Error(
+                    "Registration endpoint not found. Check the backend API URL."
+                );
+            }
+
+            if (response.status >= 500) {
+                throw new Error(
+                    data.message ||
+                    data.detail ||
+                    "A server error occurred. Check the backend console."
                 );
             }
 
@@ -266,20 +327,25 @@ registerForm.addEventListener("submit", async (event) => {
             );
         }
 
-        // Successful registration
+        // Registration successful
         $("formMessage").textContent =
-            data.message || "Account created successfully! Please log in.";
+            data.message ||
+            "Account created successfully! Please log in.";
 
         registerForm.reset();
+
         updateStrength();
 
     } catch (error) {
+
         console.error("Registration error:", error);
 
         $("formMessage").textContent =
-            error.message || "Unable to connect to the server.";
+            error.message ||
+            "Unable to connect to the backend server.";
 
     } finally {
+
         if (submitButton) {
             submitButton.disabled = false;
         }
@@ -290,10 +356,14 @@ registerForm.addEventListener("submit", async (event) => {
 // GOOGLE SIGN-UP PLACEHOLDER
 // =========================================================
 
-$("googleButton").addEventListener("click", () => {
-    $("formMessage").textContent =
-        "Google sign-up will be enabled after OAuth integration.";
-});
+const googleButton = $("googleButton");
+
+if (googleButton) {
+    googleButton.addEventListener("click", () => {
+        $("formMessage").textContent =
+            "Google sign-up will be enabled after OAuth integration.";
+    });
+}
 
 // =========================================================
 // CLEAR FIELD ERRORS WHILE TYPING
