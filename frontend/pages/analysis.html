@@ -1,19 +1,19 @@
 
 <section class="analysis-page">
 
-    <!-- Page Header -->
+    <!-- PAGE HEADER -->
     <div class="analysis-welcome">
         <div>
             <p class="welcome-label">SOFTWARE QUALITY ANALYSIS</p>
             <h1>Analyze Repository</h1>
             <p class="analysis-description">
-                Connect your GitHub repository or upload your project
-                to evaluate its software quality.
+                Submit your GitHub repository or upload your project
+                to prepare for software quality validation.
             </p>
         </div>
     </div>
 
-    <!-- Repository Source Panel -->
+    <!-- REPOSITORY SOURCE PANEL -->
     <div class="analysis-panel">
 
         <h2>Choose Repository Source</h2>
@@ -22,17 +22,27 @@
             Select how you want to provide your project.
         </p>
 
-        <!-- Source Tabs -->
+        <!-- SOURCE TABS -->
         <div class="source-tabs">
 
-            <button class="source-tab active" data-source="github">
+            <button
+                type="button"
+                class="source-tab active"
+                data-source="github">
+
                 <i class="fa-brands fa-github"></i>
                 GitHub Repository
+
             </button>
 
-            <button class="source-tab" data-source="upload">
+            <button
+                type="button"
+                class="source-tab"
+                data-source="upload">
+
                 <i class="fa-solid fa-cloud-arrow-up"></i>
                 ZIP Upload
+
             </button>
 
         </div>
@@ -42,7 +52,6 @@
 
             <div class="github-connect-card">
 
-                <!-- GitHub Header -->
                 <div class="github-connect-header">
 
                     <div class="github-logo">
@@ -60,7 +69,6 @@
 
                 </div>
 
-                <!-- Connect Button -->
                 <button
                     type="button"
                     id="connectGithubBtn"
@@ -75,12 +83,11 @@
                     Your GitHub account is not connected.
                 </p>
 
-                <!-- Divider -->
                 <div class="github-divider">
                     <span>OR</span>
                 </div>
 
-                <!-- Manual Repository URL -->
+                <!-- MANUAL URL -->
                 <div class="manual-repository">
 
                     <label for="repositoryUrl">
@@ -91,16 +98,15 @@
                         type="url"
                         id="repositoryUrl"
                         placeholder="https://github.com/username/repository"
-                    >
+                        autocomplete="url">
 
                     <small>
-                        Alternatively, paste the URL of a public
-                        GitHub repository.
+                        Paste the URL of a public GitHub repository.
                     </small>
 
                 </div>
 
-                <!-- Repository Selection -->
+                <!-- CONNECTED REPOSITORY DROPDOWN -->
                 <div
                     id="repositorySelection"
                     class="repository-selection hidden">
@@ -110,9 +116,11 @@
                     </label>
 
                     <select id="repositoryDropdown">
+
                         <option value="">
                             Choose a repository
                         </option>
+
                     </select>
 
                 </div>
@@ -128,7 +136,9 @@
                 Upload Project ZIP
             </label>
 
-            <div class="upload-area" id="uploadArea">
+            <div
+                class="upload-area"
+                id="uploadArea">
 
                 <div class="upload-icon">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -137,33 +147,100 @@
                 <h3>Upload your project</h3>
 
                 <p>
-                    Select a ZIP file containing your source code.
+                    Drag and drop your ZIP file here or browse your device.
                 </p>
 
                 <input
                     type="file"
                     id="repositoryFile"
                     accept=".zip,application/zip"
-                    hidden
-                >
+                    hidden>
 
-                <button type="button" id="browseFileBtn">
+                <button
+                    type="button"
+                    id="browseFileBtn">
+
                     Browse Files
+
                 </button>
 
                 <p class="file-note">
                     Maximum upload size: 1 GB
                 </p>
 
-                <p id="selectedFileName" class="selected-file">
+                <p
+                    id="selectedFileName"
+                    class="selected-file"
+                    aria-live="polite">
+
                     No file selected
+
                 </p>
+                
+
+                <button
+                    type="button"
+                    id="removeFileBtn"
+                    class="remove-file-button"
+                    hidden>
+
+                    <i class="fa-solid fa-trash"></i>
+                    Remove File
+
+                </button>
 
             </div>
 
         </div>
 
-        <!-- Analysis Configuration -->
+        <!-- REPOSITORY PREVIEW -->
+        <div
+            id="repositoryPreview"
+            class="repository-preview"
+            hidden>
+
+            <h3>
+                <i class="fa-solid fa-circle-info"></i>
+                Repository Information
+            </h3>
+
+            <div class="repository-details">
+
+                <div class="repository-detail">
+                    <small>Repository Name</small>
+                    <p id="previewRepositoryName">—</p>
+                </div>
+
+                <div class="repository-detail">
+                    <small>Owner</small>
+                    <p id="previewRepositoryOwner">—</p>
+                </div>
+
+                <div class="repository-detail">
+                    <small>Source</small>
+                    <p id="previewRepositorySource">—</p>
+                </div>
+
+                <div class="repository-detail">
+                    <small>File / URL</small>
+                    <p id="previewRepositoryLocation">—</p>
+                </div>
+
+            </div>
+
+            <div
+                id="validationStatus"
+                class="validation-status"
+                aria-live="polite">
+
+                <i class="fa-solid fa-clock"></i>
+                Awaiting validation
+
+            </div>
+
+        </div>
+
+        <!-- ANALYSIS CONFIGURATION -->
         <div class="analysis-options">
 
             <div>
@@ -182,13 +259,15 @@
 
         </div>
 
-        <!-- Feedback Message -->
+        <!-- FEEDBACK MESSAGE -->
         <div
             id="analysisMessage"
-            class="analysis-message">
+            class="analysis-message"
+            role="status"
+            aria-live="polite">
         </div>
 
-        <!-- Submit Button -->
+        <!-- VALIDATE BUTTON -->
         <button
             type="button"
             id="analyzeRepositoryBtn"
@@ -200,13 +279,13 @@
         </button>
 
         <p class="privacy-note">
-            Repository source and analysis results will be handled
+            Repository links and analysis results will be handled
             according to QualiTrack's data storage policy.
         </p>
 
     </div>
 
-    <!-- Workflow Section -->
+    <!-- WORKFLOW SECTION -->
     <div class="workflow-panel">
 
         <h2>How QualiTrack Works</h2>
@@ -233,7 +312,7 @@
 
                 <p>
                     Applicable quality analysis tools inspect
-                    your project.
+                    your project's source code.
                 </p>
 
             </div>

@@ -15,6 +15,8 @@ export function initializeAnalysis() {
 
     const browseFileBtn = document.getElementById("browseFileBtn");
     const selectedFileName = document.getElementById("selectedFileName");
+    const uploadArea = document.getElementById("uploadArea");
+    const removeFileBtn = document.getElementById("removeFileBtn");
 
     const connectGithubBtn = document.getElementById("connectGithubBtn");
     const githubStatus = document.getElementById("githubStatus");
@@ -25,13 +27,31 @@ export function initializeAnalysis() {
     const analyzeButton = document.getElementById("analyzeRepositoryBtn");
     const message = document.getElementById("analysisMessage");
 
+    // Repository preview
+    const repositoryPreview = document.getElementById("repositoryPreview");
+
+    const previewRepositoryName =
+        document.getElementById("previewRepositoryName");
+
+    const previewRepositoryOwner =
+        document.getElementById("previewRepositoryOwner");
+
+    const previewRepositorySource =
+        document.getElementById("previewRepositorySource");
+
+    const previewRepositoryLocation =
+        document.getElementById("previewRepositoryLocation");
+
+    const validationStatus =
+        document.getElementById("validationStatus");
+
     // =====================================
     // CONFIGURATION
     // =====================================
 
     let selectedSource = "github";
 
-    const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1 GB
+    const MAX_FILE_SIZE = 1024 * 1024 * 1024;
 
     // =====================================
     // MESSAGE HANDLER
@@ -54,51 +74,98 @@ export function initializeAnalysis() {
     }
 
     // =====================================
-// SOURCE TAB SWITCHING
-// =====================================
+    // VALIDATION STATUS
+    // =====================================
 
-// Initial state: GitHub visible, ZIP hidden
-githubSource.classList.remove("hidden");
-uploadSource.classList.remove("hidden");
+    function updateValidationStatus(text, type = "pending") {
 
-githubSource.style.display = "block";
-uploadSource.style.display = "none";
+        if (!validationStatus) return;
 
-tabs.forEach(tab => {
+        const icons = {
+            pending: "fa-clock",
+            success: "fa-circle-check",
+            error: "fa-circle-xmark"
+        };
 
-    tab.addEventListener("click", () => {
+        validationStatus.className = `validation-status ${type}`;
 
-        selectedSource = tab.dataset.source;
+        validationStatus.innerHTML = `
+            <i class="fa-solid ${icons[type] || icons.pending}"></i>
+            <span></span>
+        `;
 
-        // Update active tab
-        tabs.forEach(item => {
-            item.classList.remove("active");
+        validationStatus.querySelector("span").textContent = text;
+    }
+
+    // =====================================
+    // REPOSITORY PREVIEW
+    // =====================================
+
+    function showRepositoryPreview(details) {
+
+        if (!repositoryPreview) return;
+
+        previewRepositoryName.textContent = details.name || "—";
+        previewRepositoryOwner.textContent = details.owner || "—";
+        previewRepositorySource.textContent = details.source || "—";
+        previewRepositoryLocation.textContent = details.location || "—";
+
+        repositoryPreview.hidden = false;
+    }
+
+    function hideRepositoryPreview() {
+
+        if (repositoryPreview) {
+            repositoryPreview.hidden = true;
+        }
+
+        updateValidationStatus("Awaiting validation");
+    }
+
+    // =====================================
+    // SOURCE TAB SWITCHING
+    // =====================================
+
+    function switchSource(source) {
+
+        selectedSource = source;
+
+        tabs.forEach(tab => {
+            const isActive = tab.dataset.source === source;
+
+            tab.classList.toggle("active", isActive);
+            tab.setAttribute("aria-pressed", String(isActive));
         });
 
-        tab.classList.add("active");
+        if (githubSource) {
+            githubSource.classList.toggle("hidden", source !== "github");
+            githubSource.style.display =
+                source === "github" ? "block" : "none";
+        }
 
-        // Show only the selected section
-        if (selectedSource === "github") {
-
-            githubSource.style.display = "block";
-            uploadSource.style.display = "none";
-
-        } else if (selectedSource === "upload") {
-
-            githubSource.style.display = "none";
-            uploadSource.style.display = "block";
-
+        if (uploadSource) {
+            uploadSource.classList.toggle("hidden", source !== "upload");
+            uploadSource.style.display =
+                source === "upload" ? "block" : "none";
         }
 
         clearMessage();
+        hideRepositoryPreview();
+    }
 
-        console.log("Selected:", selectedSource);
-        console.log("GitHub:", githubSource.style.display);
-        console.log("ZIP:", uploadSource.style.display);
+    // Initial source
+    switchSource("github");
+
+    tabs.forEach(tab => {
+
+        tab.addEventListener("click", () => {
+
+            switchSource(tab.dataset.source);
+
+        });
 
     });
 
-});
     // =====================================
     // GITHUB CONNECTION
     // FRONTEND PLACEHOLDER
@@ -114,16 +181,181 @@ tabs.forEach(tab => {
     });
 
     // =====================================
-    // MANUAL GITHUB REPOSITORY URL
+    // GITHUB URL VALIDATION
     // =====================================
 
-    repositoryUrl?.addEventListener("input", clearMessage);
+    function getGitHubRepository(url) {
+
+        try {
+
+            const parsedUrl = new URL(url);
+
+            if (
+                parsedUrl.protocol !== "https:" ||
+                parsedUrl.hostname !== "github.com" ||
+                parsedUrl.username ||
+                parsedUrl.password ||
+                parsedUrl.search ||
+                parsedUrl.hash
+            ) {
+                return null;
+            }
+
+            const parts = parsedUrl.pathname
+                .split("/")
+                .filter(Boolean);
+
+            if (
+                parts.length !== 2 ||
+                parts.some(part =>
+                    part === "." ||
+                    part === ".." ||
+                    part.includes("\\")
+                )
+            ) {
+                return null;
+            }
+
+            return {
+                owner: parts[0],
+                name: parts[1].replace(/\.git$/i, ""),
+                url: `https://github.com/${parts[0]}/${parts[1]}`
+            };
+
+        } catch {
+
+            return null;
+
+        }
+    }
 
     // =====================================
-    // REPOSITORY DROPDOWN
+    // GITHUB INPUT
     // =====================================
 
-    repositoryDropdown?.addEventListener("change", clearMessage);
+    repositoryUrl?.addEventListener("input", () => {
+
+        clearMessage();
+        hideRepositoryPreview();
+
+    });
+
+    repositoryDropdown?.addEventListener("change", () => {
+
+        clearMessage();
+        hideRepositoryPreview();
+
+    });
+
+    // =====================================
+    // ZIP FILE RESET
+    // =====================================
+
+    function resetSelectedFile() {
+
+        if (repositoryFile) {
+            repositoryFile.value = "";
+        }
+
+        if (selectedFileName) {
+            selectedFileName.textContent = "No file selected";
+        }
+
+        if (removeFileBtn) {
+            removeFileBtn.hidden = true;
+        }
+
+        hideRepositoryPreview();
+        clearMessage();
+    }
+
+    // =====================================
+    // ZIP FILE VALIDATION
+    // =====================================
+
+    function validateZipFile(file) {
+
+        if (!file) {
+            return {
+                valid: false,
+                error: "Please select a ZIP file."
+            };
+        }
+
+        if (!file.name.toLowerCase().endsWith(".zip")) {
+            return {
+                valid: false,
+                error: "Invalid file format. Please select a ZIP file."
+            };
+        }
+
+        if (file.size === 0) {
+            return {
+                valid: false,
+                error: "The selected ZIP file is empty."
+            };
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            return {
+                valid: false,
+                error: "File size exceeds the maximum 1 GB upload limit."
+            };
+        }
+
+        return {
+            valid: true
+        };
+    }
+
+    // =====================================
+    // HANDLE SELECTED ZIP FILE
+    // =====================================
+
+    function handleSelectedFile(file) {
+
+        if (!file) return;
+
+        const result = validateZipFile(file);
+
+        if (!result.valid) {
+
+            showMessage(result.error, "error");
+            updateValidationStatus(result.error, "error");
+
+            resetSelectedFile();
+
+            return;
+        }
+
+        const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+        selectedFileName.textContent =
+            `${file.name} (${fileSizeMB} MB)`;
+
+        if (removeFileBtn) {
+            removeFileBtn.hidden = false;
+        }
+
+        clearMessage();
+
+        showMessage(
+            "ZIP file selected successfully. Ready for validation.",
+            "success"
+        );
+
+        showRepositoryPreview({
+            name: file.name.replace(/\.zip$/i, ""),
+            owner: "Local Upload",
+            source: "ZIP Upload",
+            location: file.name
+        });
+
+        updateValidationStatus(
+            "ZIP file selected. Click Validate Repository to continue.",
+            "pending"
+        );
+    }
 
     // =====================================
     // ZIP FILE BROWSER
@@ -135,137 +367,117 @@ tabs.forEach(tab => {
 
     });
 
-    // =====================================
-    // ZIP FILE VALIDATION
-    // =====================================
-
     repositoryFile?.addEventListener("change", () => {
 
-        const file = repositoryFile.files[0];
+        const file = repositoryFile.files?.[0];
 
-        if (!file) return;
-
-        // Check extension
-        if (!file.name.toLowerCase().endsWith(".zip")) {
-
-            showMessage(
-                "Invalid file format. Please select a ZIP file.",
-                "error"
-            );
-
-            repositoryFile.value = "";
-
-            selectedFileName.textContent = "No file selected";
-
-            return;
+        if (file) {
+            handleSelectedFile(file);
         }
 
-        // Check file size
-        if (file.size > MAX_FILE_SIZE) {
+    });
 
-            showMessage(
-                "File size exceeds the maximum 1 GB upload limit.",
-                "error"
-            );
+    // =====================================
+    // REMOVE SELECTED FILE
+    // =====================================
 
-            repositoryFile.value = "";
+    removeFileBtn?.addEventListener("click", () => {
 
-            selectedFileName.textContent = "No file selected";
-
-            return;
-        }
-
-        // Display selected file
-        const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-
-        selectedFileName.textContent =
-            `${file.name} (${fileSizeMB} MB)`;
+        resetSelectedFile();
 
         showMessage(
-            "ZIP file selected successfully. Ready for validation.",
+            "Selected ZIP file removed.",
             "success"
         );
 
     });
 
     // =====================================
-    // GITHUB URL VALIDATION
+    // DRAG AND DROP
     // =====================================
 
-    function validateGitHubURL(url) {
+    uploadArea?.addEventListener("dragover", event => {
+
+        event.preventDefault();
+
+        uploadArea.classList.add("drag-over");
+
+    });
+
+    uploadArea?.addEventListener("dragleave", event => {
+
+        if (!uploadArea.contains(event.relatedTarget)) {
+            uploadArea.classList.remove("drag-over");
+        }
+
+    });
+
+    uploadArea?.addEventListener("drop", event => {
+
+        event.preventDefault();
+
+        uploadArea.classList.remove("drag-over");
+
+        const file = event.dataTransfer?.files?.[0];
+
+        if (!file) return;
 
         try {
 
-            const parsedUrl = new URL(url);
+            const transfer = new DataTransfer();
 
-            if (
-                parsedUrl.protocol !== "https:" ||
-                parsedUrl.hostname !== "github.com" ||
-                parsedUrl.username ||
-                parsedUrl.password
-            ) {
-                return false;
-            }
+            transfer.items.add(file);
 
-            const parts = parsedUrl.pathname
-                .split("/")
-                .filter(Boolean);
+            repositoryFile.files = transfer.files;
 
-            // Expected: github.com/owner/repository
-            if (parts.length !== 2) {
-                return false;
-            }
-
-            // Reject invalid path segments
-            if (
-                parts.some(part =>
-                    part === "." ||
-                    part === ".." ||
-                    part.includes("\\")
-                )
-            ) {
-                return false;
-            }
-
-            return true;
+            handleSelectedFile(file);
 
         } catch {
 
-            return false;
+            showMessage(
+                "Unable to attach the dropped file. Please use Browse Files.",
+                "error"
+            );
 
         }
-    }
+
+    });
 
     // =====================================
-    // ANALYZE BUTTON
+    // ANALYZE / VALIDATE BUTTON
     // =====================================
 
     analyzeButton?.addEventListener("click", () => {
 
         clearMessage();
+        hideRepositoryPreview();
 
-        // -----------------------------
+        // ---------------------------------
         // GITHUB SOURCE
-        // -----------------------------
+        // ---------------------------------
 
         if (selectedSource === "github") {
 
             const selectedRepository = repositoryDropdown?.value;
 
-            const url = repositoryUrl?.value.trim();
-
             // Repository selected from connected account
             if (selectedRepository) {
 
                 showMessage(
-                    "Repository selected successfully. Backend analysis integration is pending.",
+                    "Repository selected. GitHub account integration is not connected yet.",
                     "success"
+                );
+
+                updateValidationStatus(
+                    "Repository selection received. Backend verification is pending.",
+                    "pending"
                 );
 
                 return;
             }
 
-            // Manual public repository URL
+            const url = repositoryUrl?.value.trim();
+
             if (!url) {
 
                 showMessage(
@@ -276,64 +488,79 @@ tabs.forEach(tab => {
                 return;
             }
 
-            if (!validateGitHubURL(url)) {
+            const repository = getGitHubRepository(url);
+
+            if (!repository) {
 
                 showMessage(
                     "Enter a valid GitHub URL in this format: https://github.com/owner/repository",
                     "error"
                 );
 
+                updateValidationStatus(
+                    "Invalid GitHub URL.",
+                    "error"
+                );
+
                 return;
             }
 
+            showRepositoryPreview({
+                name: repository.name,
+                owner: repository.owner,
+                source: "GitHub",
+                location: repository.url
+            });
+
             showMessage(
-                "GitHub repository URL validated successfully. Backend analysis integration is the next step.",
+                "GitHub URL format validated successfully. Repository existence and access have not yet been verified.",
+                "success"
+            );
+
+            updateValidationStatus(
+                "URL format valid. Backend repository verification is pending.",
                 "success"
             );
 
             return;
         }
 
-        // -----------------------------
+        // ---------------------------------
         // ZIP UPLOAD SOURCE
-        // -----------------------------
+        // ---------------------------------
 
         if (selectedSource === "upload") {
 
-            const file = repositoryFile?.files[0];
+            const file = repositoryFile?.files?.[0];
 
-            if (!file) {
+            const result = validateZipFile(file);
 
-                showMessage(
-                    "Please select a project ZIP file.",
+            if (!result.valid) {
+
+                showMessage(result.error, "error");
+
+                updateValidationStatus(
+                    result.error,
                     "error"
                 );
 
                 return;
             }
 
-            if (!file.name.toLowerCase().endsWith(".zip")) {
-
-                showMessage(
-                    "Please upload a valid ZIP file.",
-                    "error"
-                );
-
-                return;
-            }
-
-            if (file.size > MAX_FILE_SIZE) {
-
-                showMessage(
-                    "File size exceeds the maximum 1 GB limit.",
-                    "error"
-                );
-
-                return;
-            }
+            showRepositoryPreview({
+                name: file.name.replace(/\.zip$/i, ""),
+                owner: "Local Upload",
+                source: "ZIP Upload",
+                location: file.name
+            });
 
             showMessage(
-                "ZIP file validated successfully. Backend upload integration is the next step.",
+                "ZIP file selection validated successfully. Archive contents have not yet been inspected.",
+                "success"
+            );
+
+            updateValidationStatus(
+                "File extension and size are valid. Backend archive inspection is pending.",
                 "success"
             );
 

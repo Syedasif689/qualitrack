@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,11 +9,15 @@
     <title>Dashboard | QualiTrack</title>
 
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
 
+    <!-- Favicon -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
 
+    <!-- Dashboard Stylesheets -->
     <link rel="stylesheet" href="css/dashboard/layout.css">
     <link rel="stylesheet" href="css/dashboard/sidebar.css">
     <link rel="stylesheet" href="css/dashboard/header.css">
@@ -20,7 +25,7 @@
     <link rel="stylesheet" href="css/dashboard/analysis.css">
     <link rel="stylesheet" href="css/dashboard/metrics.css">
     <link rel="stylesheet" href="css/dashboard/recommendations.css">
-    
+
 </head>
 
 <body>
@@ -40,7 +45,10 @@
             <main id="dashboard-content">
 
                 <div class="welcome-section">
-                    <span class="welcome-label">QUALITRACK WORKSPACE</span>
+
+                    <span class="welcome-label">
+                        QUALITRACK WORKSPACE
+                    </span>
 
                     <h1>Welcome to QualiTrack</h1>
 
@@ -48,15 +56,20 @@
                         Your software quality analytics workspace
                         starts here.
                     </p>
+
                 </div>
 
                 <div class="empty-dashboard">
+
                     <div class="empty-icon">Q</div>
+
                     <h2>Your dashboard is ready</h2>
+
                     <p>
                         We will build each dashboard feature
                         separately and connect it here.
                     </p>
+
                 </div>
 
             </main>
@@ -65,7 +78,12 @@
 
     </div>
 
+    <!-- QUALITRACK API SERVICE -->
+    <script src="js/api.js"></script>
+
+    <!-- DASHBOARD MODULE -->
     <script type="module" src="js/dashboard/dashboard.js"></script>
 
 </body>
+
 </html>
