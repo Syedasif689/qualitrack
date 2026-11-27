@@ -5,165 +5,335 @@ import { initializeAnalysis } from "./analysis.js";
 import { initializeMetrics } from "./metrics.js";
 import { initializeRecommendations } from "./recommendations.js";
 
+// =========================================================
+// QUALITRACK DASHBOARD — AUTHENTICATED VERSION
+// =========================================================
+
 // Backend configuration
 const API_BASE_URL = "http://localhost:8080/api";
 
-// Get logged-in session
+// =========================================================
+// SESSION MANAGEMENT
+// =========================================================
+
 function getSession() {
-    const token = sessionStorage.getItem("qualitrackToken");
-    const userData = sessionStorage.getItem("qualitrackUser");
+
+    // Check both persistent and temporary storage.
+    const token =
+        localStorage.getItem("qualitrackToken") ||
+        sessionStorage.getItem("qualitrackToken");
+
+    const userData =
+        localStorage.getItem("qualitrackUser") ||
+        sessionStorage.getItem("qualitrackUser");
 
     if (!token || !userData) {
         return null;
     }
 
     try {
+
+        const user = JSON.parse(userData);
+
+        if (!user || !user.email) {
+            return null;
+        }
+
         return {
             token,
-            user: JSON.parse(userData)
+            user
         };
+
     } catch (error) {
+
         console.error("Invalid session data:", error);
         return null;
     }
 }
 
-// Validate JWT with protected backend endpoint
+// =========================================================
+// CLEAR AUTHENTICATION SESSION
+// =========================================================
+
+function clearSession() {
+
+    localStorage.removeItem("qualitrackToken");
+    localStorage.removeItem("qualitrackUser");
+
+    sessionStorage.removeItem("qualitrackToken");
+    sessionStorage.removeItem("qualitrackUser");
+}
+
+// =========================================================
+// REDIRECT TO LOGIN
+// =========================================================
+
+function redirectToLogin() {
+
+    clearSession();
+
+    window.location.replace("login.html");
+}
+
+// =========================================================
+// VALIDATE JWT WITH BACKEND
+// =========================================================
+
 async function validateSession() {
+
     const session = getSession();
 
     if (!session) {
-        window.location.replace("login.html");
+        redirectToLogin();
         return null;
     }
 
     try {
+
         const response = await fetch(
             `${API_BASE_URL}/test/protected`,
             {
                 method: "GET",
+
                 headers: {
                     "Authorization": `Bearer ${session.token}`
                 }
             }
         );
 
+        // Invalid or expired token.
         if (response.status === 401 || response.status === 403) {
-            sessionStorage.removeItem("qualitrackToken");
-            sessionStorage.removeItem("qualitrackUser");
 
-            window.location.replace("login.html");
+            console.warn("Session expired or unauthorized.");
+
+            redirectToLogin();
             return null;
         }
 
         if (!response.ok) {
-            throw new Error("Unable to verify your session.");
+            throw new Error(
+                "Unable to verify your authentication session."
+            );
         }
 
         const data = await response.json();
 
-        // Confirm that the token belongs to the stored user.
-        if (data.email !== session.user.email) {
-            sessionStorage.removeItem("qualitrackToken");
-            sessionStorage.removeItem("qualitrackUser");
+        // Verify the backend identity.
+        if (
+            !data.email ||
+            data.email.toLowerCase() !==
+            session.user.email.toLowerCase()
+        ) {
 
-            window.location.replace("login.html");
+            console.warn("Session identity mismatch.");
+
+            redirectToLogin();
             return null;
         }
 
         return session;
 
     } catch (error) {
+
         console.error("Session verification failed:", error);
 
-        document.body.innerHTML = `
-            <div style="padding:40px;text-align:center">
-                <h2>Unable to connect to QualiTrack</h2>
-                <p>Please check whether the backend is running.</p>
-                <button onclick="location.reload()">Try Again</button>
-            </div>
-        `;
+        showConnectionError();
 
         return null;
     }
 }
 
-// Display actual user information
+// =========================================================
+// BACKEND CONNECTION ERROR
+// =========================================================
+
+function showConnectionError() {
+
+    const content = document.getElementById("dashboard-content");
+
+    if (!content) return;
+
+    content.innerHTML = `
+        <div style="
+            padding: 40px;
+            text-align: center;
+        ">
+            <h2>Unable to connect to QualiTrack</h2>
+
+            <p>
+                We couldn't verify your login session.
+                Please check whether the backend is running.
+            </p>
+
+            <button id="retryConnection">
+                Try Again
+            </button>
+        </div>
+    `;
+
+    document
+        .getElementById("retryConnection")
+        ?.addEventListener("click", () => {
+            window.location.reload();
+        });
+}
+
+// =========================================================
+// DISPLAY USER PROFILE
+// =========================================================
+
 function initializeProfile(user) {
-    const nameElement = document.getElementById("profileName");
-    const emailElement = document.getElementById("profileEmail");
-    const avatarElement = document.getElementById("profileAvatar");
+
+    const nameElement =
+        document.getElementById("profileName");
+
+    const emailElement =
+        document.getElementById("profileEmail");
+
+    const avatarElement =
+        document.getElementById("profileAvatar");
 
     if (nameElement) {
-        nameElement.textContent = user.fullName || "User";
+        nameElement.textContent =
+            user.fullName || "User";
     }
 
     if (emailElement) {
-        emailElement.textContent = user.email || "";
+        emailElement.textContent =
+            user.email || "";
     }
 
     if (avatarElement) {
-        avatarElement.textContent =
-            (user.fullName || "U").trim().charAt(0).toUpperCase();
+
+        const firstLetter =
+            (user.fullName || "U")
+                .trim()
+                .charAt(0)
+                .toUpperCase();
+
+        avatarElement.textContent = firstLetter;
     }
 }
 
-// Load HTML components
+// =========================================================
+// LOAD HTML COMPONENTS
+// =========================================================
+
 async function loadComponent(containerId, filePath) {
-    const container = document.getElementById(containerId);
+
+    const container =
+        document.getElementById(containerId);
 
     if (!container) {
-        throw new Error(`Container not found: ${containerId}`);
+        throw new Error(
+            `Container not found: ${containerId}`
+        );
     }
 
     const response = await fetch(filePath);
 
     if (!response.ok) {
-        throw new Error(`Failed to load: ${filePath}`);
+        throw new Error(
+            `Failed to load component: ${filePath}`
+        );
     }
 
     container.innerHTML = await response.text();
 }
 
-// Load dashboard pages
+// =========================================================
+// LOAD DASHBOARD PAGES
+// =========================================================
+
 async function loadPage(pageName) {
-    const content = document.getElementById("dashboard-content");
+
+    const content =
+        document.getElementById("dashboard-content");
 
     try {
-        const response = await fetch(`pages/${pageName}.html`);
+
+        const response = await fetch(
+            `pages/${pageName}.html`
+        );
 
         if (!response.ok) {
-            throw new Error(`Failed to load page: ${pageName}`);
+            throw new Error(
+                `Failed to load page: ${pageName}`
+            );
         }
 
         content.innerHTML = await response.text();
 
-        if (pageName === "overview") {
-            initializeOverview();
-        }
+        // Initialize the selected page.
+        switch (pageName) {
 
-        if (pageName === "analysis") {
-            initializeAnalysis();
-        }
+            case "overview":
+                initializeOverview();
+                break;
 
-        if (pageName === "metrics") {
-            initializeMetrics();
-        }
+            case "analysis":
+                initializeAnalysis();
+                break;
 
-        if (pageName === "recommendations") {
-            initializeRecommendations();
+            case "metrics":
+                initializeMetrics();
+                break;
+
+            case "recommendations":
+                initializeRecommendations();
+                break;
+
+            default:
+                console.warn(
+                    `No initializer registered for ${pageName}`
+                );
         }
 
     } catch (error) {
-        console.error(error);
-        content.innerHTML = "<h2>Unable to load this page.</h2>";
+
+        console.error("Page loading error:", error);
+
+        content.innerHTML = `
+            <div class="page-error">
+                <h2>Unable to load this page.</h2>
+                <p>Please try again later.</p>
+            </div>
+        `;
     }
 }
 
-// Initialize dashboard
+// =========================================================
+// LOGOUT
+// =========================================================
+
+function initializeLogout() {
+
+    const logoutButton =
+        document.getElementById("logoutButton");
+
+    if (!logoutButton) return;
+
+    logoutButton.addEventListener("click", () => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to log out?"
+        );
+
+        if (!confirmed) return;
+
+        clearSession();
+
+        window.location.replace("login.html");
+    });
+}
+
+// =========================================================
+// INITIALIZE DASHBOARD
+// =========================================================
+
 async function initializeDashboard() {
 
-    // Verify authentication before loading dashboard
+    // 1. Verify the authentication session.
     const session = await validateSession();
 
     if (!session) {
@@ -171,32 +341,53 @@ async function initializeDashboard() {
     }
 
     try {
+
+        // 2. Load dashboard components.
         await Promise.all([
+
             loadComponent(
                 "sidebar-container",
                 "components/sidebar.html"
             ),
+
             loadComponent(
                 "header-container",
                 "components/header.html"
             )
+
         ]);
 
-        // Display logged-in user
+        // 3. Display logged-in user.
         initializeProfile(session.user);
 
-        // Initialize navigation
+        // 4. Initialize logout if its button exists.
+        initializeLogout();
+
+        // 5. Initialize navigation.
         initializeNavigation(loadPage);
 
-        // Load default page
+        // 6. Load default dashboard page.
         await loadPage("overview");
 
     } catch (error) {
-        console.error("Dashboard initialization failed:", error);
 
-        document.getElementById("dashboard-content").innerHTML =
-            "<h2>Unable to initialize dashboard.</h2>";
+        console.error(
+            "Dashboard initialization failed:",
+            error
+        );
+
+        const content =
+            document.getElementById("dashboard-content");
+
+        if (content) {
+            content.innerHTML =
+                "<h2>Unable to initialize dashboard.</h2>";
+        }
     }
 }
+
+// =========================================================
+// START APPLICATION
+// =========================================================
 
 initializeDashboard();
