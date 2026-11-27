@@ -7,28 +7,49 @@ const $ = (id) => document.getElementById(id);
 
 const API_BASE_URL = "http://localhost:8080/api";
 
+// =========================================================
+// INITIALIZATION
+// =========================================================
+
 $("currentYear").textContent = new Date().getFullYear();
 
 const passwordInput = $("password");
 const passwordToggle = $("passwordToggle");
 const loginForm = $("loginForm");
+const formMessage = $("formMessage");
+const submitButton = loginForm.querySelector('button[type="submit"]');
+
+// =========================================================
+// PASSWORD VISIBILITY TOGGLE
+// =========================================================
 
 passwordToggle.addEventListener("click", () => {
     const showing = passwordInput.type === "text";
+
     passwordInput.type = showing ? "password" : "text";
     passwordToggle.textContent = showing ? "Show" : "Hide";
+
     passwordToggle.setAttribute(
         "aria-label",
         showing ? "Show password" : "Hide password"
     );
-    passwordToggle.setAttribute("aria-pressed", String(!showing));
+
+    passwordToggle.setAttribute(
+        "aria-pressed",
+        String(!showing)
+    );
 });
+
+// =========================================================
+// FORM ERROR HANDLING
+// =========================================================
 
 function setError(inputId, errorId, message) {
     const input = $(inputId);
     const error = $(errorId);
 
     error.textContent = message;
+
     input.closest(".input-wrap").classList.toggle(
         "has-error",
         Boolean(message)
@@ -38,59 +59,152 @@ function setError(inputId, errorId, message) {
 function clearErrors() {
     setError("email", "emailError", "");
     setError("password", "passwordError", "");
-    $("formMessage").textContent = "";
+
+    formMessage.textContent = "";
 }
+
+function showMessage(message, type = "info") {
+    formMessage.textContent = message;
+
+    formMessage.className = `form-message ${type}`;
+}
+
+// =========================================================
+// EMAIL VALIDATION
+// =========================================================
 
 function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearErrors();
-
-    const email = $("email").value.trim();
-    const password = passwordInput.value;
+function validateForm(email, password) {
     let valid = true;
 
     if (!email) {
-        setError("email", "emailError", "Please enter your email address.");
+        setError(
+            "email",
+            "emailError",
+            "Please enter your email address."
+        );
+
         valid = false;
+
     } else if (!isValidEmail(email)) {
-        setError("email", "emailError", "Enter a valid email address.");
+        setError(
+            "email",
+            "emailError",
+            "Enter a valid email address."
+        );
+
         valid = false;
     }
 
     if (!password) {
-        setError("password", "passwordError", "Please enter your password.");
+        setError(
+            "password",
+            "passwordError",
+            "Please enter your password."
+        );
+
         valid = false;
     }
 
-    if (!valid) return;
+    return valid;
+}
 
-    const submitButton = loginForm.querySelector(
-        'button[type="submit"]'
+// =========================================================
+// SAVE AUTHENTICATION SESSION
+// =========================================================
+
+function saveUserSession(data) {
+
+    const rememberMe = $("rememberMe").checked;
+
+    // Select storage based on Remember Me.
+    const storage = rememberMe
+        ? localStorage
+        : sessionStorage;
+
+    // Remove previous authentication data.
+    localStorage.removeItem("qualitrackToken");
+    localStorage.removeItem("qualitrackUser");
+
+    sessionStorage.removeItem("qualitrackToken");
+    sessionStorage.removeItem("qualitrackUser");
+
+    // Store JWT.
+    storage.setItem(
+        "qualitrackToken",
+        data.token
     );
 
-    if (submitButton) submitButton.disabled = true;
+    // Store basic user information.
+    storage.setItem(
+        "qualitrackUser",
+        JSON.stringify({
+            id: data.id,
+            fullName: data.fullName,
+            email: data.email,
+            role: data.role
+        })
+    );
+}
 
-    const formMessage = $("formMessage");
-    formMessage.textContent = "Signing in...";
+// =========================================================
+// LOGIN API INTEGRATION
+// =========================================================
+
+loginForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    clearErrors();
+
+    const email = $("email").value.trim();
+    const password = passwordInput.value;
+
+    // Validate inputs.
+    if (!validateForm(email, password)) {
+        return;
+    }
+
+    // Prevent multiple submissions.
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    showMessage("Signing in...", "info");
 
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                password
-            })
-        });
 
-        const data = await response.json();
+        const response = await fetch(
+            `${API_BASE_URL}/auth/login`,
+            {
+                method: "POST",
 
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            }
+        );
+
+        // Safely parse backend response.
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(
+                "Invalid response received from the server."
+            );
+        }
+
+        // Handle backend errors.
         if (!response.ok) {
             throw new Error(
                 data.message ||
@@ -99,48 +213,74 @@ loginForm.addEventListener("submit", async (event) => {
             );
         }
 
+        // Ensure JWT exists.
         if (!data.token) {
-            throw new Error("Login succeeded but no token was returned.");
+            throw new Error(
+                "Login succeeded but no authentication token was returned."
+            );
         }
 
-        // Store the token for this browser session.
-        sessionStorage.setItem("qualitrackToken", data.token);
+        // Save token and user information.
+        saveUserSession(data);
 
-        // Store basic user information for dashboard display.
-        sessionStorage.setItem(
-            "qualitrackUser",
-            JSON.stringify({
-                id: data.id,
-                fullName: data.fullName,
-                email: data.email,
-                role: data.role
-            })
+        showMessage(
+            data.message || "Login successful! Opening dashboard...",
+            "success"
         );
 
-        formMessage.textContent = "Login successful! Opening dashboard...";
-
+        // Redirect to dashboard.
         window.location.href = "dashboard.html";
 
     } catch (error) {
-        formMessage.textContent =
-            error.message || "Unable to connect to the server.";
+
+        console.error("Login error:", error);
+
+        showMessage(
+            error.message || "Unable to connect to the server.",
+            "error"
+        );
+
     } finally {
-        if (submitButton) submitButton.disabled = false;
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
     }
 });
 
-// Google OAuth is not implemented yet.
+// =========================================================
+// GOOGLE OAUTH PLACEHOLDER
+// =========================================================
+
 $("googleButton").addEventListener("click", () => {
-    $("formMessage").textContent =
-        "Google sign-in will be enabled after OAuth integration.";
+
+    showMessage(
+        "Google sign-in will be enabled after OAuth integration.",
+        "info"
+    );
+
 });
 
+// =========================================================
+// CLEAR VALIDATION ERRORS WHILE TYPING
+// =========================================================
+
 ["email", "password"].forEach((id) => {
+
     $(id).addEventListener("input", () => {
-        const errorId = id === "email" ? "emailError" : "passwordError";
+
+        const errorId = id === "email"
+            ? "emailError"
+            : "passwordError";
 
         if ($(errorId).textContent) {
             setError(id, errorId, "");
         }
+
     });
+
 });
+
+// =========================================================
+// END OF QUALITRACK AUTH
+// =========================================================
