@@ -101,7 +101,7 @@ Developed as a Final-Year B.Tech Computer Science and Engineering project.
 ![Qualitrack Homepage](screenshots/Home.png)
 
 ### Login Page
-![QualiTrack Login](screenshots/login.png)
+![QualiTrack Login](screenshots/Login.png)
 
 ### Dashboard
 ![QualiTrack Dashboard](screenshots/dashboard.png)
