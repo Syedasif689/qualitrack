@@ -87,8 +87,27 @@ The frontend communicates with the backend through REST APIs. The backend manage
 - Enhanced recommendation capabilities.
 - Automated continuous quality monitoring.
 
+
+
 ## 🎓 Academic Project
 
 Developed as a Final-Year B.Tech Computer Science and Engineering project.
 
 **Project Name:** QualiTrack – Software Quality Analytics and Continuous Improvement Platform
+
+## 📸 Project Screenshots
+
+### Home page
+![Qualitrack Homepage](screenshots/Home.png)
+
+### Login Page
+![QualiTrack Login](screenshots/login.png)
+
+### Dashboard
+![QualiTrack Dashboard](screenshots/dashboard.png)
+
+### Repository Analysis
+![Repository Analysis](screenshots/analysis.png)
+
+### Analysis Results
+![Analysis Results](screenshots/results.png)
