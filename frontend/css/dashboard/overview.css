@@ -1,8 +1,24 @@
 
+/* =========================================
+   QUALITRACK — OVERVIEW DASHBOARD
+   Dark / Light Theme Compatible
+========================================= */
+
+
+/* =========================================
+   1. OVERVIEW PAGE
+========================================= */
+
 .overview-page {
     padding: 30px;
-    color: #f4f6ff;
+    color: var(--text);
+    background: var(--bg);
 }
+
+
+/* =========================================
+   2. WELCOME SECTION
+========================================= */
 
 .overview-welcome {
     display: flex;
@@ -13,37 +29,55 @@
 }
 
 .welcome-label {
-    color: #9a7bff;
+    color: var(--purple);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
 }
 
 .overview-welcome h1 {
+    color: var(--text-heading);
     font-size: 28px;
     margin: 8px 0;
 }
 
-.welcome-description,
-.stat-card p,
-.panel-heading p {
-    color: #a2abc3;
+.welcome-description {
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
+
+/* =========================================
+   3. PRIMARY ACTION
+========================================= */
+
 .primary-action {
-    background: linear-gradient(135deg, #9a7bff, #647cff);
-    color: white;
+    background: linear-gradient(
+        135deg,
+        var(--purple),
+        var(--blue)
+    );
+
+    color: #ffffff;
     border: none;
+
     padding: 13px 20px;
     border-radius: 9px;
+
     cursor: pointer;
     font-weight: 600;
+
+    transition: opacity .2s ease, box-shadow .2s ease;
 }
 
 .primary-action:hover {
-    opacity: 0.88;
+    opacity: .88;
 }
+
+
+/* =========================================
+   4. STATISTICS GRID
+========================================= */
 
 .overview-stats {
     display: grid;
@@ -52,40 +86,96 @@
     margin-bottom: 22px;
 }
 
+
+/* =========================================
+   5. STATISTICS CARDS AND PANELS
+========================================= */
+
 .stat-card,
 .overview-panel {
-    background: #101629;
-    border: 1px solid rgba(174, 190, 255, .12);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 13px;
     padding: 22px;
 }
+
+.stat-card {
+    transition:
+        background-color .25s ease,
+        border-color .25s ease,
+        transform .2s ease;
+}
+
+.stat-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-2px);
+}
+
+
+/* =========================================
+   6. STAT CARD CONTENT
+========================================= */
 
 .stat-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    color: #a2abc3;
+
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
 .stat-card h2 {
+    color: var(--text-heading);
     font-size: 29px;
     margin: 20px 0 5px;
 }
 
+.stat-card p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+
+/* =========================================
+   7. STAT ICONS
+========================================= */
+
 .stat-icon {
     width: 35px;
     height: 35px;
+
     display: grid;
     place-items: center;
+
     border-radius: 9px;
     font-size: 18px;
 }
 
-.purple { background: #30254f; color: #b49aff; }
-.blue { background: #1e3455; color: #75b5ff; }
-.red { background: #49262e; color: #ff858e; }
-.green { background: #1d4039; color: #65e4b6; }
+.purple {
+    background: var(--purple-soft);
+    color: var(--purple);
+}
+
+.blue {
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+.red {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.green {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+
+/* =========================================
+   8. OVERVIEW GRID
+========================================= */
 
 .overview-grid {
     display: grid;
@@ -94,38 +184,43 @@
     margin-bottom: 22px;
 }
 
+
+/* =========================================
+   9. PANEL HEADINGS
+========================================= */
+
 .panel-heading h3 {
+    color: var(--text-heading);
     font-size: 17px;
     margin-bottom: 7px;
 }
 
+.panel-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+
+/* =========================================
+   10. EMPTY STATES
+========================================= */
+
 .quality-empty,
 .activity-empty {
     min-height: 230px;
+
     display: flex;
     flex-direction: column;
+
     justify-content: center;
     align-items: center;
+
     text-align: center;
-}
-
-.quality-circle {
-    width: 105px;
-    height: 105px;
-    border: 8px solid #292442;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    margin-bottom: 17px;
-}
-
-.quality-circle span {
-    font-size: 30px;
-    color: #a2abc3;
 }
 
 .quality-empty h3,
 .activity-empty h3 {
+    color: var(--text-heading);
     font-size: 15px;
     margin-bottom: 8px;
 }
@@ -133,15 +228,49 @@
 .quality-empty p,
 .activity-empty p {
     font-size: 12px;
-    color: #a2abc3;
+    color: var(--text-secondary);
     max-width: 270px;
+    line-height: 1.6;
 }
+
+
+/* =========================================
+   11. QUALITY SCORE CIRCLE
+========================================= */
+
+.quality-circle {
+    width: 105px;
+    height: 105px;
+
+    border: 8px solid var(--panel-hover);
+    border-radius: 50%;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 17px;
+}
+
+.quality-circle span {
+    font-size: 30px;
+    color: var(--text-secondary);
+}
+
+
+/* =========================================
+   12. EMPTY STATE ICON
+========================================= */
 
 .empty-icon {
     font-size: 35px;
-    color: #9a7bff;
+    color: var(--purple);
     margin-bottom: 15px;
 }
+
+
+/* =========================================
+   13. QUICK ACTIONS
+========================================= */
 
 .quick-actions {
     display: grid;
@@ -154,18 +283,27 @@
     display: flex;
     align-items: center;
     gap: 15px;
+
     padding: 17px;
-    background: #141c32;
-    border: 1px solid rgba(174, 190, 255, .12);
+
+    background: var(--panel2);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: #f4f6ff;
+
+    color: var(--text);
     text-align: left;
+
     cursor: pointer;
+
+    transition:
+        background-color .25s ease,
+        border-color .25s ease,
+        transform .2s ease;
 }
 
 .quick-action > span:first-child {
     font-size: 25px;
-    color: #a58aff;
+    color: var(--purple);
 }
 
 .quick-action div {
@@ -177,26 +315,41 @@
     display: block;
 }
 
+.quick-action strong {
+    color: var(--text-heading);
+}
+
 .quick-action small {
-    color: #a2abc3;
+    color: var(--text-secondary);
     margin-top: 6px;
     font-size: 11px;
 }
 
 .action-arrow {
-    color: #9a7bff;
+    color: var(--purple);
 }
 
 .quick-action:hover {
-    border-color: #9a7bff;
-    background: #191f3a;
+    border-color: var(--purple);
+    background: var(--panel-hover);
+    transform: translateY(-2px);
 }
+
+
+/* =========================================
+   14. RESPONSIVE — TABLET
+========================================= */
 
 @media (max-width: 1100px) {
     .overview-stats {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+
+/* =========================================
+   15. RESPONSIVE — MOBILE
+========================================= */
 
 @media (max-width: 700px) {
     .overview-page {

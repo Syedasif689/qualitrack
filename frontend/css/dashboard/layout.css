@@ -1,28 +1,110 @@
 
 /* =========================================
    QUALITRACK — GLOBAL DASHBOARD LAYOUT
+   Centralized Dark / Light Theme System
+========================================= */
+
+
+/* =========================================
+   1. DARK THEME (DEFAULT)
 ========================================= */
 
 :root {
+    /* Main backgrounds */
     --bg: #080b16;
     --panel: #101629;
     --panel2: #141c32;
+    --panel-hover: #1b2540;
 
+    /* Text colors */
     --text: #f4f6ff;
-    --muted: #a2abc3;
+    --text-heading: #ffffff;
+    --text-secondary: #a2abc3;
+    --text-muted: #77829f;
+    --text-inverse: #ffffff;
 
+    /* Backward compatibility */
+    --muted: var(--text-secondary);
+
+    /* Accent colors */
     --purple: #9a7bff;
     --blue: #64a6ff;
     --green: #58dfb0;
+    --red: #ff718b;
+    --yellow: #ffc66e;
 
+    /* Soft accent backgrounds */
+    --purple-soft: rgba(154, 123, 255, .12);
+    --blue-soft: rgba(100, 166, 255, .12);
+    --green-soft: rgba(88, 223, 176, .12);
+    --red-soft: rgba(255, 113, 139, .12);
+
+    /* Borders and shadows */
     --border: rgba(174, 190, 255, .15);
+    --shadow: rgba(0, 0, 0, .25);
 
+    /* Form controls */
+    --input-bg: #0c1222;
+    --input-border: var(--border);
+    --placeholder: #77829f;
+
+    /* Layout */
     --sidebar-width: 260px;
     --content-padding: 35px;
+
+    color-scheme: dark;
 }
 
+
 /* =========================================
-   GLOBAL RESET
+   2. LIGHT THEME
+========================================= */
+
+:root[data-theme="light"] {
+    /* Main backgrounds */
+    --bg: #f3f5fb;
+    --panel: #ffffff;
+    --panel2: #e9edf7;
+    --panel-hover: #e1e6f2;
+
+    /* Text colors */
+    --text: #202943;
+    --text-heading: #17213a;
+    --text-secondary: #596681;
+    --text-muted: #77829a;
+    --text-inverse: #ffffff;
+
+    /* Backward compatibility */
+    --muted: var(--text-secondary);
+
+    /* Accent colors */
+    --purple: #7654df;
+    --blue: #347bdc;
+    --green: #159b75;
+    --red: #d94360;
+    --yellow: #a66a0a;
+
+    /* Soft accent backgrounds */
+    --purple-soft: rgba(118, 84, 223, .10);
+    --blue-soft: rgba(52, 123, 220, .10);
+    --green-soft: rgba(21, 155, 117, .10);
+    --red-soft: rgba(217, 67, 96, .10);
+
+    /* Borders and shadows */
+    --border: rgba(45, 59, 91, .15);
+    --shadow: rgba(35, 48, 75, .10);
+
+    /* Form controls */
+    --input-bg: #ffffff;
+    --input-border: rgba(45, 59, 91, .20);
+    --placeholder: #8993a8;
+
+    color-scheme: light;
+}
+
+
+/* =========================================
+   3. GLOBAL RESET
 ========================================= */
 
 * {
@@ -45,6 +127,10 @@ body {
 
     background: var(--bg);
     color: var(--text);
+
+    transition:
+        background-color .25s ease,
+        color .25s ease;
 }
 
 button,
@@ -63,17 +149,104 @@ svg {
     max-width: 100%;
 }
 
-/* Important:
-   Prevent display styles from accidentally
-   making hidden HTML elements visible.
-*/
-
 [hidden] {
     display: none !important;
 }
 
+
 /* =========================================
-   DASHBOARD MAIN LAYOUT
+   4. GLOBAL TYPOGRAPHY
+========================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-heading);
+}
+
+p,
+label,
+span {
+    color: inherit;
+}
+
+.text-secondary,
+.subtitle,
+.description,
+.helper-text {
+    color: var(--text-secondary);
+}
+
+.text-muted,
+.muted {
+    color: var(--text-muted);
+}
+
+
+/* =========================================
+   5. GLOBAL FORM CONTROLS
+========================================= */
+
+input,
+select,
+textarea {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--placeholder);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+}
+
+
+/* =========================================
+   6. GLOBAL CARDS AND PANELS
+========================================= */
+
+.card,
+.panel,
+.dashboard-card {
+    background: var(--panel);
+    border-color: var(--border);
+}
+
+
+/* =========================================
+   7. SMOOTH THEME TRANSITIONS
+========================================= */
+
+body,
+.dashboard-header,
+#dashboard-content,
+.empty-dashboard,
+button,
+input,
+textarea,
+select,
+.card,
+.panel {
+    transition:
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+
+/* =========================================
+   8. DASHBOARD MAIN LAYOUT
 ========================================= */
 
 .dashboard-layout {
@@ -93,8 +266,9 @@ svg {
     flex-direction: column;
 }
 
+
 /* =========================================
-   DASHBOARD CONTENT
+   9. DASHBOARD CONTENT
 ========================================= */
 
 #dashboard-content {
@@ -105,14 +279,27 @@ svg {
     padding: var(--content-padding);
 }
 
-/* Prevent long content from breaking layout */
-
 #dashboard-content * {
     min-width: 0;
 }
 
+
 /* =========================================
-   WELCOME SECTION
+   10. HEADER THEME
+========================================= */
+
+.dashboard-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-breadcrumb {
+    color: var(--text-muted);
+}
+
+
+/* =========================================
+   11. WELCOME SECTION
 ========================================= */
 
 .welcome-section {
@@ -121,7 +308,7 @@ svg {
 }
 
 .welcome-label {
-    color: #a995ff;
+    color: var(--purple);
 
     font-size: .7rem;
     font-weight: 800;
@@ -131,6 +318,8 @@ svg {
 }
 
 .welcome-section h1 {
+    color: var(--text-heading);
+
     font-size: 2rem;
     font-weight: 750;
 
@@ -141,13 +330,14 @@ svg {
 }
 
 .welcome-section p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: .9rem;
     line-height: 1.6;
 }
 
+
 /* =========================================
-   EMPTY DASHBOARD
+   12. EMPTY DASHBOARD
 ========================================= */
 
 .empty-dashboard {
@@ -168,11 +358,7 @@ svg {
     border: 1px solid var(--border);
     border-radius: 18px;
 
-    background: linear-gradient(
-        145deg,
-        rgba(20, 28, 50, .75),
-        rgba(12, 17, 32, .85)
-    );
+    background: var(--panel);
 }
 
 .empty-icon {
@@ -186,9 +372,11 @@ svg {
 
     background: linear-gradient(
         135deg,
-        #9a7bff,
-        #5b9dff
+        var(--purple),
+        var(--blue)
     );
+
+    color: var(--text-inverse);
 
     font-size: 1.5rem;
     font-weight: 900;
@@ -197,18 +385,20 @@ svg {
 }
 
 .empty-dashboard h2 {
+    color: var(--text-heading);
     font-size: 1.15rem;
     margin-bottom: 8px;
 }
 
 .empty-dashboard p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: .85rem;
     line-height: 1.6;
 }
 
+
 /* =========================================
-   RESPONSIVE — TABLET
+   13. RESPONSIVE — TABLET
 ========================================= */
 
 @media (max-width: 1100px) {
@@ -217,8 +407,9 @@ svg {
     }
 }
 
+
 /* =========================================
-   RESPONSIVE — MOBILE
+   14. RESPONSIVE — MOBILE
 ========================================= */
 
 @media (max-width: 850px) {

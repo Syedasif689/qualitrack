@@ -1,50 +1,87 @@
 
+/* =========================================
+   QUALITRACK — SIDEBAR
+   Dark / Light Theme Compatible
+========================================= */
+
 .sidebar {
     width: 260px;
     height: 100vh;
+
     position: fixed;
     top: 0;
     left: 0;
     z-index: 100;
+
     display: flex;
     flex-direction: column;
+
     padding: 24px 17px;
-    background: #0c1222;
+
+    background: var(--panel);
+    color: var(--text);
+
     border-right: 1px solid var(--border);
-    transition: transform .3s ease;
+
+    transition:
+        transform .3s ease,
+        background-color .25s ease,
+        border-color .25s ease;
 }
+
+
+/* =========================================
+   BRAND SECTION
+========================================= */
 
 .sidebar-brand {
     display: flex;
     align-items: center;
     gap: 11px;
+
     padding: 0 8px 30px;
 }
 
 .brand-icon {
     width: 37px;
     height: 37px;
+
     display: grid;
     place-items: center;
+
     border-radius: 11px;
-    background: linear-gradient(135deg, #9a7bff, #5b9dff);
-    color: white;
+
+    background: linear-gradient(
+        135deg,
+        var(--purple),
+        var(--blue)
+    );
+
+    color: #ffffff;
     font-weight: 900;
 }
 
 .brand-name {
+    color: var(--text-heading);
     font-size: 1.2rem;
     font-weight: 800;
 }
 
 .brand-name span {
-    color: #a995ff;
+    color: var(--purple);
 }
+
+
+/* =========================================
+   NAVIGATION LABELS
+========================================= */
 
 .workspace-label {
     padding: 0 10px;
     margin-bottom: 12px;
-    color: #77829f;
+
+    color: var(--text-muted);
+
     font-size: .65rem;
     font-weight: 800;
     letter-spacing: 1.3px;
@@ -54,26 +91,45 @@
     margin-top: 30px;
 }
 
+
+/* =========================================
+   NAVIGATION CONTAINER
+========================================= */
+
 .sidebar-navigation {
     display: flex;
     flex-direction: column;
     gap: 7px;
 }
 
+
+/* =========================================
+   NAVIGATION ITEMS
+========================================= */
+
 .nav-item {
     width: 100%;
     min-height: 45px;
+
     display: flex;
     align-items: center;
     gap: 13px;
+
     padding: 0 12px;
+
     border: 1px solid transparent;
     border-radius: 9px;
+
     background: transparent;
-    color: #a2abc3;
+    color: var(--text-secondary);
+
     text-align: left;
     font-size: .83rem;
-    transition: .2s;
+
+    transition:
+        background-color .2s ease,
+        color .2s ease,
+        border-color .2s ease;
 }
 
 .nav-icon {
@@ -82,58 +138,107 @@
     font-size: 1.1rem;
 }
 
+
+/* Hover */
+
 .nav-item:hover {
-    background: rgba(154, 123, 255, .08);
-    color: white;
+    background: var(--purple-soft);
+    color: var(--text-heading);
 }
 
+
+/* Active navigation */
+
 .nav-item.active {
-    background: rgba(154, 123, 255, .13);
-    border-color: rgba(154, 123, 255, .2);
-    color: #c2b3ff;
+    background: var(--purple-soft);
+    border-color: var(--border);
+
+    color: var(--purple);
+    font-weight: 700;
 }
+
+
+/* =========================================
+   SIDEBAR BOTTOM
+========================================= */
 
 .sidebar-bottom {
     margin-top: auto;
 }
 
+
+/* =========================================
+   PLAN CARD
+========================================= */
+
 .sidebar-plan {
     display: flex;
     align-items: center;
     gap: 11px;
+
     padding: 13px 10px;
     margin-bottom: 14px;
+
     border: 1px solid var(--border);
     border-radius: 11px;
-    background: rgba(255, 255, 255, .025);
+
+    background: var(--panel2);
 }
 
 .plan-icon {
-    color: #b5a1ff;
+    color: var(--purple);
     font-size: 1.3rem;
 }
 
 .sidebar-plan strong {
+    color: var(--text-heading);
     font-size: .78rem;
 }
 
 .sidebar-plan p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: .65rem;
 }
 
+
+/* =========================================
+   LOGOUT
+========================================= */
+
 .logout-item {
-    color: #ff929c;
+    color: var(--red);
 }
+
+.logout-item:hover {
+    color: var(--red);
+    background: var(--red-soft);
+}
+
+
+/* =========================================
+   MOBILE CLOSE BUTTON
+========================================= */
 
 .sidebar-close {
     display: none;
+
     margin-left: auto;
+
     border: 0;
     background: transparent;
-    color: var(--muted);
+
+    color: var(--text-secondary);
     font-size: 1.5rem;
 }
+
+.sidebar-close:hover {
+    color: var(--text-heading);
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 850px) {
     .sidebar {

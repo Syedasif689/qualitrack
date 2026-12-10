@@ -1,13 +1,33 @@
 
+/* =========================================
+   QUALITRACK — DASHBOARD HEADER
+   Dark / Light Theme Compatible
+========================================= */
+
 .dashboard-header {
     height: 82px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     padding: 0 35px;
-    background: rgba(12, 18, 34, .85);
+
+    background: var(--panel);
+    color: var(--text);
+
     border-bottom: 1px solid var(--border);
+
+    transition:
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease;
 }
+
+
+/* =========================================
+   HEADER LEFT AND RIGHT
+========================================= */
 
 .header-left,
 .header-right {
@@ -19,50 +39,86 @@
     gap: 15px;
 }
 
+.header-right {
+    gap: 19px;
+}
+
+
+/* =========================================
+   BREADCRUMB AND PAGE TITLE
+========================================= */
+
 .header-breadcrumb {
-    color: #77829f;
+    color: var(--text-muted);
+
     font-size: .68rem;
     margin-bottom: 3px;
 }
 
 .header-left h2 {
+    color: var(--text-heading);
     font-size: 1.15rem;
 }
 
-.header-right {
-    gap: 19px;
-}
+
+/* =========================================
+   NOTIFICATION BUTTON
+========================================= */
 
 .header-icon {
     position: relative;
+
     border: 0;
     background: transparent;
-    color: var(--muted);
+
+    color: var(--text-secondary);
     font-size: 1.2rem;
+
+    transition: color .2s ease;
+}
+
+.header-icon:hover {
+    color: var(--purple);
 }
 
 .notification-dot {
     position: absolute;
+
     width: 7px;
     height: 7px;
+
     top: 0;
     right: -2px;
+
     border-radius: 50%;
-    background: #ff7c91;
+    background: var(--red);
 }
+
+
+/* =========================================
+   HEADER DIVIDER
+========================================= */
 
 .header-divider {
     width: 1px;
     height: 33px;
+
     background: var(--border);
 }
+
+
+/* =========================================
+   PROFILE BUTTON
+========================================= */
 
 .profile-button {
     display: flex;
     align-items: center;
     gap: 10px;
+
     border: 0;
     background: transparent;
+
     color: var(--text);
     text-align: left;
 }
@@ -70,10 +126,19 @@
 .profile-avatar {
     width: 37px;
     height: 37px;
+
     display: grid;
     place-items: center;
+
     border-radius: 12px;
-    background: linear-gradient(135deg, #9a7bff, #5b9dff);
+
+    background: linear-gradient(
+        135deg,
+        var(--purple),
+        var(--blue)
+    );
+
+    color: #ffffff;
     font-weight: 800;
 }
 
@@ -83,25 +148,133 @@
 }
 
 .profile-info strong {
+    color: var(--text-heading);
     font-size: .76rem;
 }
 
 .profile-info small {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: .65rem;
 }
 
 .profile-arrow {
-    color: var(--muted);
+    color: var(--text-secondary);
 }
+
+
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
 
 .menu-toggle {
     display: none;
+
     border: 0;
     background: transparent;
+
     color: var(--text);
     font-size: 1.4rem;
 }
+
+.menu-toggle:hover {
+    color: var(--purple);
+}
+
+
+/* =========================================
+   SUN / MOON THEME TOGGLER
+========================================= */
+
+.theme-toggle {
+    position: relative;
+
+    width: 62px;
+    height: 32px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 8px;
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    background: var(--panel2);
+    color: var(--text);
+
+    cursor: pointer;
+    overflow: hidden;
+
+    z-index: 5;
+
+    transition:
+        background-color .25s ease,
+        border-color .25s ease;
+}
+
+.theme-moon,
+.theme-sun {
+    font-size: 16px;
+    z-index: 2;
+    line-height: 1;
+}
+
+.theme-moon {
+    color: var(--text-secondary);
+}
+
+.theme-sun {
+    color: var(--yellow);
+}
+
+.theme-toggle-knob {
+    position: absolute;
+
+    top: 3px;
+    left: 3px;
+
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        var(--purple),
+        var(--blue)
+    );
+
+    transition: transform .3s ease;
+    z-index: 1;
+}
+
+/* Dark mode */
+
+:root[data-theme="dark"] .theme-toggle-knob {
+    transform: translateX(30px);
+}
+
+/* Light mode */
+
+:root[data-theme="light"] .theme-toggle-knob {
+    transform: translateX(0);
+}
+
+.theme-toggle:hover {
+    border-color: var(--purple);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVE — TABLET
+========================================= */
 
 @media (max-width: 850px) {
     .dashboard-header {
@@ -112,6 +285,11 @@
         display: block;
     }
 }
+
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
 
 @media (max-width: 480px) {
     .profile-info,

@@ -1,0 +1,330 @@
+
+<section class="settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-welcome">
+        <span class="settings-eyebrow">ACCOUNT CONTROL</span>
+        <h1>Settings</h1>
+        <p>Manage your profile, repositories, analysis data and security.</p>
+    </div>
+
+    <!-- PROFILE -->
+    <section class="settings-card" id="profileSection">
+
+        <div class="settings-heading">
+            <div>
+                <h2>Profile</h2>
+                <p>Manage your personal information.</p>
+            </div>
+            <i class="fa-solid fa-user"></i>
+        </div>
+
+        <div class="settings-profile">
+
+            <div class="profile-avatar" id="settingsAvatar">U</div>
+
+            <div class="profile-information">
+                <div class="profile-name-line">
+                    <h3 id="settingsDisplayName">User</h3>
+                    <span class="member-badge">Member</span>
+                </div>
+
+                <p id="settingsEmail">Loading email...</p>
+            </div>
+
+        </div>
+
+        <form id="profileForm" class="settings-form">
+
+            <div class="settings-field">
+                <label for="settingsFullName">Display Name</label>
+                <input
+                    type="text"
+                    id="settingsFullName"
+                    maxlength="60"
+                    placeholder="Enter your display name"
+                    required
+                >
+            </div>
+
+            <div class="settings-field">
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    id="settingsEmailReadonly"
+                    readonly
+                >
+            </div>
+
+            <button type="submit" class="settings-button">
+                Save Display Name
+            </button>
+
+            <p id="profileMessage" class="settings-message"
+               aria-live="polite"></p>
+
+        </form>
+    </section>
+
+    <!-- REPOSITORY MANAGEMENT -->
+    <section class="settings-card" id="repositorySection">
+
+        <div class="settings-heading">
+            <div>
+                <h2>Repository Management</h2>
+                <p>View repositories connected to your QualiTrack account.</p>
+            </div>
+            <i class="fa-brands fa-github"></i>
+        </div>
+
+        <div class="repository-summary">
+
+            <div class="repository-stat">
+                <span>Total Repositories</span>
+                <strong id="totalRepositories">--</strong>
+            </div>
+
+            <div class="repository-stat">
+                <span>Analysed Repositories</span>
+                <strong id="analysedRepositories">--</strong>
+            </div>
+
+        </div>
+
+        <div id="repositoryList" class="settings-repository-list">
+
+            <div class="settings-empty-state">
+                <i class="fa-solid fa-folder-open"></i>
+                <h3>Repository information unavailable</h3>
+                <p>Repository data will appear here when backend integration is ready.</p>
+            </div>
+
+        </div>
+
+        <p id="repositoryMessage" class="settings-message"
+           aria-live="polite"></p>
+
+    </section>
+
+    <!-- ANALYSIS DATA -->
+    <section class="settings-card danger-card" id="analysisSection">
+
+        <div class="settings-heading">
+            <div>
+                <h2>Analysis Data Management</h2>
+                <p>Manage and permanently delete saved analysis results.</p>
+            </div>
+            <i class="fa-solid fa-trash-can danger-icon"></i>
+        </div>
+
+        <div class="danger-information">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>Permanent deletion</strong>
+                <p>
+                    Deleted analysis records cannot be recovered.
+                    Repository source code on GitHub will not be deleted.
+                </p>
+            </div>
+        </div>
+
+        <div class="delete-all-container">
+
+            <div>
+                <h3>Delete All Analysis History</h3>
+                <p>Remove all saved analysis records belonging to your account.</p>
+            </div>
+
+            <button
+                type="button"
+                id="deleteAllAnalysesBtn"
+                class="danger-button"
+                disabled
+            >
+                Delete All
+            </button>
+
+        </div>
+
+        <p id="deletionMessage" class="settings-message"
+           aria-live="polite"></p>
+
+    </section>
+
+    <!-- PASSWORD SECURITY -->
+    <section class="settings-card" id="securitySection">
+
+        <div class="settings-heading">
+            <div>
+                <h2>Password & Security</h2>
+                <p>Keep your QualiTrack account secure.</p>
+            </div>
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <form id="passwordForm" class="settings-form">
+
+            <div class="settings-field">
+                <label for="currentPassword">Current Password</label>
+                <input
+                    type="password"
+                    id="currentPassword"
+                    autocomplete="current-password"
+                    placeholder="Enter current password"
+                    required
+                >
+            </div>
+
+            <div class="settings-field">
+                <label for="newPassword">New Password</label>
+                <input
+                    type="password"
+                    id="newPassword"
+                    autocomplete="new-password"
+                    placeholder="Enter new password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="settings-field">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    autocomplete="new-password"
+                    placeholder="Confirm new password"
+                    required
+                >
+            </div>
+
+            <div class="password-guidelines">
+                <p>Password requirements:</p>
+                <ul>
+                    <li>At least 8 characters.</li>
+                    <li>New password must differ from the current password.</li>
+                    <li>Confirmation must match the new password.</li>
+                </ul>
+            </div>
+
+            <button type="submit" class="settings-button">
+                Update Password
+            </button>
+
+            <p id="passwordMessage" class="settings-message"
+               aria-live="polite"></p>
+
+        </form>
+
+    </section>
+
+    <!-- PREFERENCES -->
+    <section class="settings-card" id="preferencesSection">
+
+        <div class="settings-heading">
+            <div>
+                <h2>Preferences</h2>
+                <p>Customize your dashboard experience.</p>
+            </div>
+            <i class="fa-solid fa-sliders"></i>
+        </div>
+
+        <div class="settings-preference">
+
+            <div>
+                <h3>Dashboard Theme</h3>
+                <p>Choose your preferred appearance.</p>
+            </div>
+
+            <select id="themePreference">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System Default</option>
+            </select>
+
+        </div>
+
+        <div class="settings-preference">
+
+            <div>
+                <h3>Confirm Before Deletion</h3>
+                <p>Require an additional confirmation before deleting analysis data.</p>
+            </div>
+
+            <label class="settings-toggle">
+                <input
+                    type="checkbox"
+                    id="deleteConfirmationPreference"
+                    checked
+                >
+                <span class="toggle-slider"></span>
+            </label>
+
+        </div>
+
+        <p id="preferencesMessage" class="settings-message"
+           aria-live="polite"></p>
+
+    </section>
+
+</section>
+
+<!-- INDIVIDUAL ANALYSIS DELETION DIALOG -->
+<div id="deleteAnalysisModal"
+     class="settings-modal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="deleteModalTitle"
+     hidden>
+
+    <div class="settings-modal-content">
+
+        <button type="button"
+                id="closeDeleteModal"
+                class="modal-close"
+                aria-label="Close">×</button>
+
+        <i class="fa-solid fa-triangle-exclamation danger-icon"></i>
+
+        <h2 id="deleteModalTitle">Delete Analysis?</h2>
+
+        <p id="deleteModalDescription">
+            This action permanently deletes the selected analysis record.
+        </p>
+
+        <div class="confirmation-instruction">
+            Type the following sentence exactly:
+            <strong id="deleteConfirmationSentence">
+                DELETE THIS ANALYSIS
+            </strong>
+        </div>
+
+        <input
+            type="text"
+            id="deleteConfirmationInput"
+            placeholder="Enter confirmation sentence"
+            autocomplete="off"
+        >
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    id="cancelDeleteBtn"
+                    class="secondary-button">
+                Cancel
+            </button>
+
+            <button type="button"
+                    id="confirmDeleteBtn"
+                    class="danger-button"
+                    disabled>
+                Permanently Delete
+            </button>
+
+        </div>
+
+        <p id="deleteModalMessage" class="settings-message"
+           aria-live="polite"></p>
+
+    </div>
+</div>

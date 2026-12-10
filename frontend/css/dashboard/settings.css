@@ -1,0 +1,894 @@
+
+/* =====================================================
+   QUALITRACK SETTINGS PAGE
+===================================================== */
+
+.settings-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: var(--text);
+    animation: settingsFadeIn 0.35s ease;
+}
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
+.settings-welcome {
+    margin-bottom: 30px;
+}
+
+.settings-eyebrow {
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.settings-welcome h1 {
+    margin: 10px 0;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.settings-welcome p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   SETTINGS CARDS
+===================================================== */
+
+.settings-card {
+    padding: 26px;
+    margin-bottom: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    transition: border-color 0.2s ease;
+}
+
+.settings-card:hover {
+    border-color: rgba(154, 123, 255, 0.3);
+}
+
+.settings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.settings-heading h2 {
+    margin: 0 0 7px;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.settings-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.settings-heading > i {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    color: var(--purple);
+    background: rgba(154, 123, 255, 0.12);
+    font-size: 17px;
+}
+
+/* =====================================================
+   PROFILE
+===================================================== */
+
+.settings-profile {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 19px;
+    margin-bottom: 25px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.profile-avatar {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8059e9, #477fe8);
+    color: white;
+    font-size: 23px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.profile-information {
+    min-width: 0;
+}
+
+.profile-name-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profile-name-line h3 {
+    margin: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.profile-information > p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.member-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid rgba(100, 166, 255, 0.25);
+    border-radius: 20px;
+    color: var(--blue);
+    background: rgba(100, 166, 255, 0.10);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* =====================================================
+   FORMS
+===================================================== */
+
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.settings-field label {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.settings-field input,
+#deleteConfirmationInput {
+    width: 100%;
+    min-height: 45px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: var(--panel2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-field input::placeholder,
+#deleteConfirmationInput::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+}
+
+.settings-field input:focus,
+#deleteConfirmationInput:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(154, 123, 255, 0.12);
+}
+
+.settings-field input[readonly] {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.settings-button {
+    align-self: flex-start;
+    min-height: 42px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #8059e9, #477fe8);
+    color: white;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.settings-button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.settings-button:disabled,
+.danger-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =====================================================
+   REPOSITORY SUMMARY
+===================================================== */
+
+.repository-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.repository-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--panel2);
+}
+
+.repository-stat span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.repository-stat strong {
+    font-size: 25px;
+    color: var(--text);
+}
+
+/* =====================================================
+   REPOSITORY LIST
+===================================================== */
+
+.settings-repository-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.settings-repository-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--panel2);
+    transition: border-color 0.2s;
+}
+
+.settings-repository-card:hover {
+    border-color: rgba(100, 166, 255, 0.4);
+}
+
+.repository-card-main {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.repository-card-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: rgba(154, 123, 255, 0.12);
+    color: var(--purple);
+    font-size: 18px;
+}
+
+.repository-card-information {
+    min-width: 0;
+}
+
+.repository-card-information h3 {
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.repository-card-information p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.repository-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.repository-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.repository-status.analysed {
+    color: var(--green);
+    background: rgba(88, 223, 176, 0.10);
+}
+
+.repository-status.pending {
+    color: #e8bb65;
+    background: rgba(232, 187, 101, 0.10);
+}
+
+.repository-status.failed {
+    color: #ff8585;
+    background: rgba(255, 100, 100, 0.10);
+}
+
+.repository-delete-button {
+    padding: 8px 11px;
+    border: 1px solid rgba(255, 100, 100, 0.25);
+    border-radius: 7px;
+    background: rgba(255, 100, 100, 0.08);
+    color: #ff8585;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.repository-delete-button:hover {
+    background: rgba(255, 100, 100, 0.17);
+}
+
+/* =====================================================
+   EMPTY REPOSITORY STATE
+===================================================== */
+
+.settings-empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 11px;
+}
+
+.settings-empty-state > i {
+    color: var(--muted);
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.settings-empty-state h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.settings-empty-state p {
+    max-width: 400px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =====================================================
+   DANGER ZONE
+===================================================== */
+
+.danger-card {
+    border-color: rgba(255, 100, 100, 0.24);
+}
+
+.danger-card:hover {
+    border-color: rgba(255, 100, 100, 0.45);
+}
+
+.danger-card .settings-heading > i {
+    color: #ff8585;
+    background: rgba(255, 100, 100, 0.10);
+}
+
+.danger-icon {
+    color: #ff8585 !important;
+}
+
+.danger-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 100, 100, 0.20);
+    border-radius: 10px;
+    background: rgba(255, 100, 100, 0.06);
+}
+
+.danger-information > i {
+    margin-top: 2px;
+    color: #ff8585;
+    font-size: 17px;
+}
+
+.danger-information strong {
+    font-size: 12px;
+}
+
+.danger-information p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.delete-all-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel2);
+}
+
+.delete-all-container h3 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.delete-all-container p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.danger-button {
+    min-height: 39px;
+    padding: 10px 16px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 100, 100, 0.35);
+    border-radius: 8px;
+    background: rgba(255, 100, 100, 0.12);
+    color: #ff8585;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.danger-button:not(:disabled):hover {
+    background: rgba(255, 100, 100, 0.22);
+}
+
+/* =====================================================
+   PASSWORD GUIDELINES
+===================================================== */
+
+.password-guidelines {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel2);
+}
+
+.password-guidelines p {
+    margin: 0 0 9px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.password-guidelines ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.password-guidelines li {
+    margin: 6px 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   PREFERENCES
+===================================================== */
+
+.settings-preference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 19px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-preference:last-of-type {
+    border-bottom: none;
+}
+
+.settings-preference h3 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.settings-preference p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.settings-preference select {
+    min-width: 145px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--panel2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.settings-preference select:focus {
+    border-color: var(--purple);
+}
+
+/* =====================================================
+   TOGGLE
+===================================================== */
+
+.settings-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.settings-toggle input {
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: #394158;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: white;
+    transition: 0.25s;
+}
+
+.settings-toggle input:checked + .toggle-slider {
+    background: var(--purple);
+}
+
+.settings-toggle input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.settings-toggle input:focus-visible + .toggle-slider {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* =====================================================
+   FEEDBACK MESSAGES
+===================================================== */
+
+.settings-message {
+    min-height: 16px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.settings-message.success {
+    color: var(--green);
+}
+
+.settings-message.error {
+    color: #ff8585;
+}
+
+/* =====================================================
+   DELETE CONFIRMATION MODAL
+===================================================== */
+
+.settings-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(5px);
+    animation: settingsFadeIn 0.2s ease;
+}
+
+.settings-modal[hidden] {
+    display: none !important;
+}
+
+.settings-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    border: 1px solid rgba(255, 100, 100, 0.25);
+    border-radius: 15px;
+    background: var(--panel);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+}
+
+.settings-modal-content > i {
+    margin-bottom: 16px;
+    font-size: 26px;
+}
+
+.settings-modal-content h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+}
+
+.settings-modal-content > p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 17px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 7px;
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: var(--text);
+}
+
+.confirmation-instruction {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    margin: 18px 0;
+    border: 1px solid rgba(255, 100, 100, 0.2);
+    border-radius: 9px;
+    background: rgba(255, 100, 100, 0.06);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.confirmation-instruction strong {
+    color: #ff8585;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.secondary-button {
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.secondary-button:hover {
+    border-color: var(--purple);
+}
+
+.settings-modal .settings-message {
+    margin-top: 13px;
+}
+
+/* =====================================================
+   ACCESSIBILITY & FOCUS
+===================================================== */
+
+.settings-page button:focus-visible,
+.settings-page select:focus-visible,
+.settings-modal button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 850px) {
+
+    .settings-page {
+        max-width: 100%;
+    }
+
+    .settings-card {
+        padding: 21px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .settings-welcome h1 {
+        font-size: 25px;
+    }
+
+    .settings-card {
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    .settings-heading h2 {
+        font-size: 15px;
+    }
+
+    .settings-profile {
+        padding: 14px;
+    }
+
+    .profile-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 19px;
+    }
+
+    .repository-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .repository-stat {
+        padding: 13px;
+    }
+
+    .repository-stat strong {
+        font-size: 21px;
+    }
+
+    .settings-repository-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .repository-card-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .delete-all-container {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .delete-all-container .danger-button {
+        width: 100%;
+    }
+
+    .settings-preference {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .settings-preference select {
+        width: 100%;
+    }
+
+    .settings-button {
+        width: 100%;
+    }
+
+    .settings-modal-content {
+        padding: 23px 18px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   ANIMATION
+===================================================== */
+
+@keyframes settingsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .settings-page,
+    .settings-modal {
+        animation: none;
+    }
+
+    .settings-card,
+    .settings-button,
+    .danger-button {
+        transition: none;
+    }
+}

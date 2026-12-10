@@ -1,11 +1,18 @@
 
+/* =========================================================
+   QUALITRACK — METRICS PAGE
+   Supports Dark and Light Themes
+========================================================= */
+
 .metrics-page {
     display: flex;
     flex-direction: column;
     gap: 28px;
     padding-bottom: 30px;
-    color: var(--text-primary, #f1f5f9);
+    color: var(--text);
 }
+
+/* PAGE HEADER */
 
 .metrics-welcome,
 .metrics-section-heading,
@@ -18,20 +25,21 @@
 }
 
 .metrics-welcome h1 {
+    color: var(--text-heading);
     font-size: 28px;
     margin: 8px 0;
 }
 
 .metrics-welcome p,
 .metrics-section-heading p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 14px;
 }
 
 .metrics-demo-badge {
-    background: rgba(139, 92, 246, 0.13);
-    color: #b69aff;
-    border: 1px solid rgba(139, 92, 246, 0.3);
+    background: var(--purple-soft);
+    color: var(--purple);
+    border: 1px solid var(--border);
     border-radius: 20px;
     padding: 9px 14px;
     font-size: 11px;
@@ -52,8 +60,8 @@
 .domain-card,
 .analysis-metric-card,
 .distribution-card {
-    background: var(--card-bg, #101629);
-    border: 1px solid var(--border-color, #263149);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 16px;
 }
 
@@ -66,19 +74,20 @@
 }
 
 .metric-label {
-    color: #a78bfa;
+    color: var(--purple);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
 .overall-score-card h2 {
+    color: var(--text-heading);
     font-size: 21px;
     margin: 9px 0 5px;
 }
 
 .overall-score-card p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
@@ -90,8 +99,8 @@
     display: grid;
     place-items: center;
     background: conic-gradient(
-        #a78bfa 0deg 295.2deg,
-        #293247 295.2deg 360deg
+        var(--purple) 0deg 295.2deg,
+        var(--panel-hover) 295.2deg 360deg
     );
     position: relative;
 }
@@ -102,7 +111,7 @@
     width: 116px;
     height: 116px;
     border-radius: 50%;
-    background: var(--card-bg, #101629);
+    background: var(--panel);
 }
 
 .score-circle-inner {
@@ -113,16 +122,17 @@
 }
 
 .score-circle-inner strong {
+    color: var(--text-heading);
     font-size: 39px;
 }
 
 .score-circle-inner span {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
 }
 
 .score-status {
-    color: #4ade80;
+    color: var(--green);
     font-size: 13px;
     font-weight: 600;
     display: flex;
@@ -134,7 +144,7 @@
     height: 8px;
     width: 8px;
     border-radius: 50%;
-    background: #4ade80;
+    background: var(--green);
 }
 
 /* SUMMARY CARDS */
@@ -164,39 +174,42 @@
     font-size: 17px;
 }
 
+/* ACCENT COLORS */
+
 .purple {
-    color: #b69aff;
-    background: rgba(139, 92, 246, 0.14);
+    color: var(--purple);
+    background: var(--purple-soft);
 }
 
 .blue {
-    color: #60a5fa;
-    background: rgba(59, 130, 246, 0.14);
+    color: var(--blue);
+    background: var(--blue-soft);
 }
 
 .orange {
-    color: #fb923c;
-    background: rgba(249, 115, 22, 0.14);
+    color: var(--yellow);
+    background: rgba(249, 115, 22, 0.12);
 }
 
 .green {
-    color: #4ade80;
-    background: rgba(34, 197, 94, 0.14);
+    color: var(--green);
+    background: var(--green-soft);
 }
 
 .metric-summary-card span:not(.summary-icon) {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
 }
 
 .metric-summary-card h3 {
+    color: var(--text-heading);
     font-size: 23px;
     margin-top: 5px;
 }
 
 .metric-summary-card h3 small,
 .analysis-metric-card h3 small {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 400;
 }
@@ -210,6 +223,7 @@
 }
 
 .metrics-section-heading h2 {
+    color: var(--text-heading);
     font-size: 19px;
     margin-bottom: 5px;
 }
@@ -233,12 +247,14 @@
 }
 
 .domain-heading > span:nth-child(2) {
+    color: var(--text);
     font-size: 14px;
     font-weight: 600;
     flex: 1;
 }
 
 .domain-heading strong {
+    color: var(--text-heading);
     font-size: 20px;
 }
 
@@ -246,7 +262,7 @@
 .distribution-bar {
     height: 8px;
     border-radius: 20px;
-    background: #293247;
+    background: var(--panel-hover);
     overflow: hidden;
 }
 
@@ -259,19 +275,19 @@
 }
 
 .purple-fill {
-    background: #a78bfa;
+    background: var(--purple);
 }
 
 .blue-fill {
-    background: #60a5fa;
+    background: var(--blue);
 }
 
 .orange-fill {
-    background: #fb923c;
+    background: #f59e0b;
 }
 
 .domain-card p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.6;
     margin-top: 15px;
@@ -294,16 +310,17 @@
 }
 
 .analysis-metric-card > span:nth-child(2) {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
 .analysis-metric-card h3 {
+    color: var(--text-heading);
     font-size: 27px;
 }
 
 .analysis-metric-card small {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 11px;
 }
 
@@ -317,6 +334,7 @@
 }
 
 .distribution-row {
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
@@ -327,6 +345,7 @@
 }
 
 .distribution-row strong {
+    color: var(--text-heading);
     font-size: 14px;
 }
 
@@ -337,15 +356,15 @@
 }
 
 .critical {
-    background: #ef4444;
+    background: var(--red);
 }
 
 .major {
-    background: #f59e0b;
+    background: var(--yellow);
 }
 
 .minor {
-    background: #60a5fa;
+    background: var(--blue);
 }
 
 .distribution-bar {
@@ -353,28 +372,29 @@
 }
 
 .critical-fill {
-    background: #ef4444;
+    background: var(--red);
 }
 
 .major-fill {
-    background: #f59e0b;
+    background: var(--yellow);
 }
 
 .minor-fill {
-    background: #60a5fa;
+    background: var(--blue);
 }
 
 /* DISCLAIMER */
 
 .metrics-disclaimer {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.6;
     display: flex;
     align-items: flex-start;
     gap: 9px;
     padding: 14px 16px;
-    border: 1px solid var(--border-color, #263149);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 12px;
 }
 

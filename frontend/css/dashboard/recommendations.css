@@ -1,10 +1,17 @@
 
+/* =========================================================
+   QUALITRACK — RECOMMENDATIONS PAGE
+   Dark / Light Theme Support
+========================================================= */
+
 .recommendations-page {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    color: var(--text-primary, #f1f5f9);
+    color: var(--text);
 }
+
+/* PAGE HEADER */
 
 .recommendations-welcome {
     display: flex;
@@ -15,7 +22,7 @@
 }
 
 .recommendations-welcome .welcome-label {
-    color: #a78bfa;
+    color: var(--purple);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -23,13 +30,14 @@
 }
 
 .recommendations-welcome h1 {
+    color: var(--text-heading);
     font-size: clamp(25px, 4vw, 32px);
     margin: 0 0 8px;
 }
 
 .recommendations-description,
 .recommendation-toolbar p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.6;
     margin: 0;
@@ -40,9 +48,10 @@
     align-items: center;
     gap: 9px;
     padding: 10px 14px;
-    border: 1px solid var(--border-color, #263149);
+    background: var(--purple-soft);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: #a78bfa;
+    color: var(--purple);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
@@ -51,6 +60,8 @@
 .recommendation-status i {
     font-size: 16px;
 }
+
+/* SUMMARY CARDS */
 
 .recommendation-summary {
     display: grid;
@@ -63,8 +74,8 @@
     align-items: center;
     gap: 14px;
     padding: 20px;
-    background: var(--card-bg, #101629);
-    border: 1px solid var(--border-color, #263149);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 14px;
 }
 
@@ -75,33 +86,37 @@
     place-items: center;
     border-radius: 12px;
     font-size: 18px;
+    flex-shrink: 0;
 }
 
 .stat-icon.purple {
-    color: #a78bfa;
-    background: #a78bfa18;
+    color: var(--purple);
+    background: var(--purple-soft);
 }
 
 .stat-icon.red {
-    color: #fb7185;
-    background: #fb718518;
+    color: var(--red);
+    background: var(--red-soft);
 }
 
 .stat-icon.green {
-    color: #34d399;
-    background: #34d39918;
+    color: var(--green);
+    background: var(--green-soft);
 }
 
 .recommendation-stat h3 {
+    color: var(--text-heading);
     font-size: 25px;
     margin: 0 0 4px;
 }
 
 .recommendation-stat p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
     margin: 0;
 }
+
+/* TOOLBAR */
 
 .recommendation-toolbar {
     display: flex;
@@ -112,9 +127,12 @@
 }
 
 .recommendation-toolbar h2 {
+    color: var(--text-heading);
     font-size: 19px;
     margin: 0 0 6px;
 }
+
+/* FILTERS */
 
 .recommendation-filters {
     display: flex;
@@ -124,21 +142,28 @@
 
 .recommendation-filter {
     padding: 8px 15px;
-    border: 1px solid var(--border-color, #263149);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: transparent;
-    color: var(--text-secondary, #94a3b8);
+    background: var(--panel);
+    color: var(--text-secondary);
     cursor: pointer;
     font-size: 12px;
     transition: 0.2s ease;
 }
 
-.recommendation-filter:hover,
-.recommendation-filter.active {
-    background: #8b5cf6;
-    border-color: #8b5cf6;
-    color: white;
+.recommendation-filter:hover {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+    color: var(--purple);
 }
+
+.recommendation-filter.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+}
+
+/* RECOMMENDATION LIST */
 
 .recommendation-list {
     display: grid;
@@ -148,14 +173,16 @@
 
 .recommendation-card {
     padding: 20px;
-    background: var(--card-bg, #101629);
-    border: 1px solid var(--border-color, #263149);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 14px;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease,
+                background 0.2s ease;
 }
 
 .recommendation-card:hover {
-    border-color: #8b5cf6;
+    border-color: var(--purple);
+    background: var(--panel-hover);
     transform: translateY(-2px);
 }
 
@@ -176,6 +203,8 @@
     margin-bottom: 17px;
 }
 
+/* CATEGORY AND PRIORITY BADGES */
+
 .recommendation-category,
 .priority-badge {
     display: inline-flex;
@@ -188,64 +217,71 @@
 }
 
 .recommendation-category.security {
-    color: #fb7185;
-    background: #fb718518;
+    color: var(--red);
+    background: var(--red-soft);
 }
 
 .recommendation-category.reliability {
-    color: #38bdf8;
-    background: #38bdf818;
+    color: var(--blue);
+    background: var(--blue-soft);
 }
 
 .recommendation-category.maintainability {
-    color: #a78bfa;
-    background: #a78bfa18;
+    color: var(--purple);
+    background: var(--purple-soft);
 }
 
 .recommendation-category.performance {
-    color: #fbbf24;
-    background: #fbbf2418;
+    color: var(--yellow);
+    background: rgba(255, 198, 110, 0.12);
 }
 
 .recommendation-category.quality {
-    color: #34d399;
-    background: #34d39918;
+    color: var(--green);
+    background: var(--green-soft);
 }
 
+/* PRIORITY */
+
 .priority-badge.high {
-    color: #fb7185;
-    background: #fb718518;
+    color: var(--red);
+    background: var(--red-soft);
 }
 
 .priority-badge.medium {
-    color: #fbbf24;
-    background: #fbbf2418;
+    color: var(--yellow);
+    background: rgba(255, 198, 110, 0.12);
 }
 
 .priority-badge.low {
-    color: #34d399;
-    background: #34d39918;
+    color: var(--green);
+    background: var(--green-soft);
 }
 
+/* CARD CONTENT */
+
 .recommendation-card h3 {
+    color: var(--text-heading);
     font-size: 16px;
     margin: 0 0 9px;
 }
 
 .recommendation-card > p {
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.7;
     margin: 0 0 18px;
 }
+
+/* CARD METADATA */
 
 .recommendation-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     padding: 13px 0;
-    border-top: 1px solid var(--border-color, #263149);
-    color: var(--text-secondary, #94a3b8);
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
     font-size: 11px;
 }
 
@@ -255,47 +291,64 @@
     gap: 7px;
 }
 
+/* MARK COMPLETED BUTTON */
+
 .mark-completed {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 9px 12px;
     margin-top: 5px;
-    border: 1px solid var(--border-color, #263149);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: transparent;
-    color: var(--text-primary, #f1f5f9);
+    background: var(--panel2);
+    color: var(--text);
     font-size: 12px;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .mark-completed:hover {
-    border-color: #34d399;
-    color: #34d399;
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-soft);
 }
 
 .recommendation-card.completed .mark-completed {
-    color: #34d399;
-    border-color: #34d399;
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-soft);
 }
+
+/* DISCLAIMER */
 
 .recommendation-disclaimer {
     display: flex;
     align-items: flex-start;
     gap: 10px;
     padding: 14px;
-    border: 1px solid var(--border-color, #263149);
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.6;
 }
 
 .recommendation-disclaimer i {
-    color: #60a5fa;
+    color: var(--blue);
     margin-top: 2px;
 }
+
+/* ACCESSIBILITY */
+
+.recommendation-filter:focus-visible,
+.mark-completed:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 800px) {
     .recommendation-list {
@@ -327,5 +380,17 @@
 
     .recommendation-card {
         padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recommendation-card,
+    .recommendation-filter,
+    .mark-completed {
+        transition: none;
+    }
+
+    .recommendation-card:hover {
+        transform: none;
     }
 }

@@ -4,6 +4,7 @@ import { initializeOverview } from "./overview.js";
 import { initializeAnalysis } from "./analysis.js";
 import { initializeMetrics } from "./metrics.js";
 import { initializeRecommendations } from "./recommendations.js";
+import { initializeSettings } from "./settings.js";
 
 // =========================================================
 // QUALITRACK DASHBOARD — AUTHENTICATED VERSION
@@ -252,9 +253,19 @@ async function loadPage(pageName) {
 
     try {
 
-        const response = await fetch(
-            `pages/${pageName}.html`
-        );
+        const pagePath = new URL(
+    `pages/${pageName}.html`,
+    window.location.href
+);
+ 
+
+const response = await fetch(pagePath);
+
+if (!response.ok) {
+    throw new Error(
+        `Failed to load page: ${pagePath.pathname} (${response.status})`
+    );
+}
 
         if (!response.ok) {
             throw new Error(
@@ -278,6 +289,10 @@ async function loadPage(pageName) {
             case "metrics":
                 initializeMetrics();
                 break;
+
+            case "settings":
+    initializeSettings();
+    break;
 
             case "recommendations":
                 initializeRecommendations();
@@ -328,10 +343,109 @@ function initializeLogout() {
 }
 
 // =========================================================
+// THEME MANAGEMENT — SUN / MOON SWITCH
+// =========================================================
+
+function applySavedTheme() {
+
+    const savedTheme =
+        localStorage.getItem("qualitrackTheme") || "dark";
+
+    let actualTheme = savedTheme;
+
+    if (savedTheme === "system") {
+
+        actualTheme = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches ? "dark" : "light";
+    }
+
+    document.documentElement.dataset.theme = actualTheme;
+}
+
+function initializeThemeToggle() {
+
+    const themeToggle =
+        document.getElementById("themeToggle");
+
+    if (!themeToggle) {
+        console.error("Theme toggle button not found!");
+        return;
+    }
+
+    function updateToggle() {
+
+        const currentTheme =
+            document.documentElement.dataset.theme || "dark";
+
+        const nextTheme =
+            currentTheme === "dark" ? "light" : "dark";
+
+        themeToggle.setAttribute(
+            "aria-label",
+            `Switch to ${nextTheme} mode`
+        );
+
+        themeToggle.setAttribute(
+            "title",
+            `Switch to ${nextTheme} mode`
+        );
+    }
+
+    themeToggle.addEventListener("click", () => {
+
+        const currentTheme =
+            document.documentElement.dataset.theme || "dark";
+
+        const nextTheme =
+            currentTheme === "dark" ? "light" : "dark";
+
+        // Save preference.
+        localStorage.setItem("qualitrackTheme", nextTheme);
+
+        // Apply theme.
+        document.documentElement.dataset.theme = nextTheme;
+
+        // Synchronize Settings dropdown if available.
+        const themeSelect =
+            document.getElementById("themePreference");
+
+        if (themeSelect) {
+            themeSelect.value = nextTheme;
+        }
+
+        updateToggle();
+
+        window.dispatchEvent(
+            new CustomEvent("qualitrack-theme-change", {
+                detail: {
+                    theme: nextTheme,
+                    preference: nextTheme
+                }
+            })
+        );
+
+        console.log("QualiTrack theme changed:", nextTheme);
+    });
+
+    window.addEventListener(
+        "qualitrack-theme-change",
+        updateToggle
+    );
+
+    updateToggle();
+
+    console.log("Theme toggle initialized successfully.");
+}
+
+// =========================================================
 // INITIALIZE DASHBOARD
 // =========================================================
 
 async function initializeDashboard() {
+
+    // Apply saved theme before dashboard initialization.
+    applySavedTheme();
 
     // 1. Verify the authentication session.
     const session = await validateSession();
@@ -354,8 +468,11 @@ async function initializeDashboard() {
                 "header-container",
                 "components/header.html"
             )
+            
 
         ]);
+        // Initialize Sun / Moon theme switch.
+initializeThemeToggle();
 
         // 3. Display logged-in user.
         initializeProfile(session.user);

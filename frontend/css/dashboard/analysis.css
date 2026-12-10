@@ -1,7 +1,6 @@
-
 /* =====================================================
    QUALITRACK — ANALYSIS PAGE
-   Complete page styling
+   Complete page styling (theme-aware, merged)
 ===================================================== */
 
 /* =====================================================
@@ -27,12 +26,12 @@
     font-size: 2rem;
     font-weight: 750;
     letter-spacing: -1px;
-    color: var(--text);
+    color: var(--text-heading);
 }
 
 .analysis-description {
     max-width: 650px;
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
 }
@@ -54,14 +53,14 @@
 
 .analysis-panel > h2,
 .workflow-panel > h2 {
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 17px;
     font-weight: 700;
     margin-bottom: 8px;
 }
 
 .panel-description {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.6;
 }
@@ -76,7 +75,7 @@
     margin: 24px 0;
     padding: 5px;
 
-    background: #090f20;
+    background: var(--panel2);
     border: 1px solid var(--border);
     border-radius: 10px;
 }
@@ -94,7 +93,7 @@
     border-radius: 8px;
 
     background: transparent;
-    color: var(--muted);
+    color: var(--text-secondary);
 
     font-size: 13px;
     font-weight: 650;
@@ -103,20 +102,20 @@
 }
 
 .source-tab:hover {
-    color: var(--text);
-    background: rgba(154, 123, 255, .07);
+    color: var(--text-heading);
+    background: var(--purple-soft);
 }
 
 .source-tab.active {
     color: #ffffff;
     background: linear-gradient(
         135deg,
-        #7959df,
-        #527ee5
+        var(--purple),
+        var(--blue)
     );
 
-    border-color: rgba(255, 255, 255, .12);
-    box-shadow: 0 4px 15px rgba(100, 110, 255, .18);
+    border-color: var(--border);
+    box-shadow: 0 4px 15px var(--purple-soft);
 }
 
 .source-tab i {
@@ -156,7 +155,7 @@
 .github-connect-card {
     padding: 22px;
 
-    background: var(--panel2);
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
 }
@@ -178,21 +177,21 @@
     place-items: center;
 
     border-radius: 13px;
-    background: #080b16;
+    background: var(--panel2);
     border: 1px solid var(--border);
 
-    color: #ffffff;
+    color: var(--text-heading);
     font-size: 27px;
 }
 
 .github-connect-header h3 {
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 15px;
     margin-bottom: 7px;
 }
 
 .github-connect-header p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.6;
 }
@@ -207,11 +206,11 @@
 
     padding: 11px 19px;
 
-    border: 1px solid rgba(255, 255, 255, .15);
+    border: 1px solid var(--border);
     border-radius: 8px;
 
-    background: #f4f6ff;
-    color: #101629;
+    background: var(--text-heading);
+    color: var(--bg);
 
     font-size: 13px;
     font-weight: 700;
@@ -220,13 +219,13 @@
 }
 
 .github-connect-button:hover {
-    background: #dfe4f5;
+    filter: brightness(.92);
     transform: translateY(-2px);
 }
 
 .github-status {
     margin-top: 12px;
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 11px;
 }
 
@@ -241,7 +240,7 @@
 
     margin: 25px 0;
 
-    color: #77819a;
+    color: var(--text-muted);
     font-size: 11px;
     font-weight: 700;
 }
@@ -281,10 +280,10 @@
 
     padding: 11px 13px;
 
-    background: #090f20;
+    background: var(--input-bg);
     color: var(--text);
 
-    border: 1px solid var(--border);
+    border: 1px solid var(--input-border);
     border-radius: 8px;
 
     outline: none;
@@ -294,17 +293,17 @@
 }
 
 .manual-repository input::placeholder {
-    color: #69738d;
+    color: var(--placeholder);
 }
 
 .manual-repository input:focus,
 .repository-selection select:focus {
     border-color: var(--purple);
-    box-shadow: 0 0 0 3px rgba(154, 123, 255, .12);
+    box-shadow: 0 0 0 3px var(--purple-soft);
 }
 
 .manual-repository small {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 11px;
     line-height: 1.5;
 }
@@ -340,13 +339,9 @@
     padding: 30px 20px;
     text-align: center;
 
-    background: linear-gradient(
-        145deg,
-        rgba(20, 28, 50, .95),
-        rgba(10, 15, 29, .95)
-    );
+    background: var(--panel2);
 
-    border: 1px dashed rgba(154, 123, 255, .5);
+    border: 1px dashed var(--purple);
     border-radius: 12px;
 
     transition: .25s ease;
@@ -354,7 +349,7 @@
 
 .upload-area:hover {
     border-color: var(--purple);
-    background: rgba(154, 123, 255, .07);
+    background: var(--purple-soft);
 }
 
 /* Upload icon */
@@ -370,22 +365,22 @@
 
     border-radius: 16px;
 
-    background: rgba(154, 123, 255, .14);
-    border: 1px solid rgba(154, 123, 255, .2);
+    background: var(--purple-soft);
+    border: 1px solid var(--border);
 
     color: var(--purple);
     font-size: 25px;
 }
 
 .upload-area h3 {
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 15px;
     font-weight: 700;
     margin-bottom: 9px;
 }
 
 .upload-area > p {
-    color: var(--muted);
+    color: var(--text-secondary) !important;
     font-size: 12px;
     line-height: 1.6;
 }
@@ -401,8 +396,8 @@
 
     background: linear-gradient(
         135deg,
-        #9a7bff,
-        #648fff
+        var(--purple),
+        var(--blue)
     );
 
     color: #ffffff;
@@ -414,12 +409,12 @@
 
 #browseFileBtn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 18px rgba(154, 123, 255, .25);
+    box-shadow: 0 5px 18px var(--purple-soft);
 }
 
 .file-note {
     margin-top: 15px;
-    color: #8993ad !important;
+    color: var(--text-secondary) !important;
     font-size: 11px !important;
 }
 
@@ -427,7 +422,7 @@
     max-width: 100%;
     margin-top: 9px;
 
-    color: #bcaaff !important;
+    color: var(--purple) !important;
     font-size: 12px !important;
     overflow-wrap: anywhere;
 }
@@ -436,7 +431,7 @@
 
 .upload-area.drag-over {
     border: 1px solid var(--purple);
-    background: rgba(154, 123, 255, .13);
+    background: var(--purple-soft);
     transform: scale(1.005);
 }
 
@@ -453,11 +448,11 @@
     margin-top: 12px;
     padding: 9px 15px;
 
-    border: 1px solid rgba(255, 100, 120, .35);
+    border: 1px solid var(--red);
     border-radius: 7px;
 
-    background: rgba(255, 100, 120, .06);
-    color: #ff858e;
+    background: var(--red-soft);
+    color: var(--red);
 
     font-size: 12px;
     font-weight: 600;
@@ -466,8 +461,9 @@
 }
 
 .remove-file-button:hover {
-    background: rgba(255, 100, 120, .15);
-    border-color: #ff858e;
+    background: var(--red-soft);
+    border-color: var(--red);
+    filter: brightness(1.15);
 }
 
 /* =====================================================
@@ -478,7 +474,7 @@
     margin-top: 22px;
     padding: 20px;
 
-    background: var(--panel2);
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 11px;
 }
@@ -493,7 +489,7 @@
     align-items: center;
     gap: 9px;
 
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 14px;
     margin-bottom: 18px;
 }
@@ -512,14 +508,14 @@
     min-width: 0;
     padding: 12px;
 
-    background: rgba(8, 11, 22, .45);
-    border: 1px solid rgba(174, 190, 255, .08);
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 8px;
 }
 
 .repository-detail small {
     display: block;
-    color: #8490aa;
+    color: var(--text-muted);
     font-size: 11px;
 }
 
@@ -545,10 +541,10 @@
 
     border-radius: 8px;
 
-    background: rgba(154, 123, 255, .08);
-    border: 1px solid rgba(154, 123, 255, .15);
+    background: var(--purple-soft);
+    border: 1px solid var(--border);
 
-    color: #c3b3ff;
+    color: var(--purple);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -557,16 +553,18 @@
     flex-shrink: 0;
 }
 
-.validation-status.success {
-    background: rgba(88, 223, 176, .09);
-    border-color: rgba(88, 223, 176, .2);
-    color: #65e4b6;
+.validation-status.success,
+.analysis-message.success {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
 }
 
-.validation-status.error {
-    background: rgba(255, 100, 120, .09);
-    border-color: rgba(255, 100, 120, .2);
-    color: #ff858e;
+.validation-status.error,
+.analysis-message.error {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
 }
 
 /* =====================================================
@@ -582,19 +580,19 @@
     margin-top: 25px;
     padding: 18px;
 
-    background: rgba(154, 123, 255, .055);
-    border: 1px solid rgba(154, 123, 255, .17);
+    background: var(--purple-soft);
+    border: 1px solid var(--border);
     border-radius: 10px;
 }
 
 .analysis-options h3 {
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 14px;
     margin-bottom: 7px;
 }
 
 .analysis-options p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.6;
 }
@@ -608,11 +606,11 @@
 
     padding: 9px 12px;
 
-    background: rgba(88, 223, 176, .08);
-    border: 1px solid rgba(88, 223, 176, .2);
+    background: var(--green-soft);
+    border: 1px solid var(--border);
     border-radius: 20px;
 
-    color: #65e4b6;
+    color: var(--green);
     font-size: 10px;
     font-weight: 700;
 }
@@ -623,7 +621,7 @@
 
     border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 8px rgba(88, 223, 176, .5);
+    box-shadow: 0 0 8px var(--green-soft);
 }
 
 /* =====================================================
@@ -643,16 +641,16 @@
 
 .analysis-message.success {
     display: block;
-    background: rgba(88, 223, 176, .08);
-    border: 1px solid rgba(88, 223, 176, .2);
-    color: #65e4b6;
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+    color: var(--green);
 }
 
 .analysis-message.error {
     display: block;
-    background: rgba(255, 100, 120, .08);
-    border: 1px solid rgba(255, 100, 120, .2);
-    color: #ff858e;
+    background: var(--red-soft);
+    border: 1px solid var(--red);
+    color: var(--red);
 }
 
 /* =====================================================
@@ -676,8 +674,8 @@
 
     background: linear-gradient(
         110deg,
-        #7959df,
-        #527ee5
+        var(--purple),
+        var(--blue)
     );
 
     color: #ffffff;
@@ -685,14 +683,14 @@
     font-size: 13px;
     font-weight: 750;
 
-    box-shadow: 0 5px 18px rgba(100, 110, 255, .16);
+    box-shadow: 0 5px 18px var(--purple-soft);
 
     transition: .2s ease;
 }
 
 .analyze-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 7px 22px rgba(100, 110, 255, .27);
+    box-shadow: 0 7px 22px var(--purple-soft);
 }
 
 .analyze-button:active {
@@ -713,7 +711,7 @@
 .privacy-note {
     margin-top: 13px;
 
-    color: #77819a;
+    color: var(--text-muted);
     font-size: 11px;
     line-height: 1.6;
     text-align: center;
@@ -746,7 +744,7 @@
 }
 
 .workflow-step:hover {
-    border-color: rgba(154, 123, 255, .4);
+    border-color: var(--purple);
     transform: translateY(-3px);
 }
 
@@ -762,21 +760,21 @@
 
     border-radius: 9px;
 
-    background: rgba(154, 123, 255, .14);
-    color: #bcaaff;
+    background: var(--purple-soft);
+    color: var(--purple);
 
     font-size: 12px;
     font-weight: 800;
 }
 
 .workflow-step h3 {
-    color: var(--text);
+    color: var(--text-heading);
     font-size: 13px;
     margin-bottom: 9px;
 }
 
 .workflow-step p {
-    color: var(--muted);
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.7;
 }
