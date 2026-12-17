@@ -1,3 +1,4 @@
+
 package com.qualitrack.controller;
 
 import com.qualitrack.analysis.metrics.AnalysisMetricService;
@@ -14,6 +15,7 @@ import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -39,12 +41,12 @@ public class AnalysisMetricController {
 
     private User getAuthenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new org.springframework.web.server.ResponseStatusException(
+            throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED, "Authentication required");
         }
 
         return userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "User not found"));
     }
 
@@ -72,7 +74,6 @@ public class AnalysisMetricController {
             Authentication authentication) {
 
         User user = getAuthenticatedUser(authentication);
-
         return metricService.getMetrics(analysisId, user.getId());
     }
 
@@ -83,7 +84,6 @@ public class AnalysisMetricController {
             Authentication authentication) {
 
         User user = getAuthenticatedUser(authentication);
-
         metricService.deleteMetrics(analysisId, user.getId());
     }
 }

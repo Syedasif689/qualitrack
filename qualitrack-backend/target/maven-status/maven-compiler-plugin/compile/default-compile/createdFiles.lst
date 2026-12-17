@@ -9,10 +9,12 @@ com\qualitrack\controller\RecommendationController.class
 com\qualitrack\entity\User.class
 com\qualitrack\controller\RecommendationController$StatusUpdateRequest.class
 com\qualitrack\entity\AnalysisStatus.class
+com\qualitrack\controller\SonarQubeTestController.class
 com\qualitrack\entity\MetricType.class
 com\qualitrack\entity\AnalysisMetric.class
 com\qualitrack\dto\request\RegisterRequest.class
 com\qualitrack\repository\AnalysisRepository.class
+com\qualitrack\dto\response\SonarQubeMetricsResponse$Metric.class
 com\qualitrack\entity\Role.class
 com\qualitrack\controller\AnalysisController$StatusUpdateRequest.class
 com\qualitrack\service\AuthService.class
@@ -24,10 +26,13 @@ com\qualitrack\QualiTrackApplication.class
 com\qualitrack\dto\response\UserResponse.class
 com\qualitrack\dto\response\AuthResponse.class
 com\qualitrack\controller\AnalysisController.class
+com\qualitrack\analysis\tools\SonarQubeService.class
 com\qualitrack\controller\AnalysisController$AnalysisRequest.class
 com\qualitrack\controller\AuthController.class
 com\qualitrack\analysis\engine\AnalysisService.class
+com\qualitrack\controller\SonarQubeSyncController.class
 com\qualitrack\dto\response\RecommendationResponse.class
+com\qualitrack\dto\response\SonarQubeMetricsResponse.class
 com\qualitrack\entity\RecommendationSeverity.class
 com\qualitrack\security\JwtAuthenticationFilter.class
 com\qualitrack\entity\Recommendation.class
@@ -36,6 +41,7 @@ com\qualitrack\dto\request\LoginRequest.class
 com\qualitrack\dto\response\AnalysisStatisticsResponse.class
 com\qualitrack\controller\TestController.class
 com\qualitrack\config\PasswordConfig.class
+com\qualitrack\config\SonarQubeConfig.class
 com\qualitrack\controller\AnalysisMetricController.class
 com\qualitrack\security\JwtService.class
 com\qualitrack\analysis\recommendations\RecommendationEngine.class

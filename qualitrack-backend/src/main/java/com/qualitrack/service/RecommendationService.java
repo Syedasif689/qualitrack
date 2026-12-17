@@ -1,3 +1,4 @@
+
 package com.qualitrack.analysis.recommendations;
 
 import com.qualitrack.dto.response.RecommendationResponse;
@@ -9,7 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class RecommendationService {
@@ -31,31 +37,102 @@ public class RecommendationService {
         this.recommendationEngine = recommendationEngine;
     }
 
+    // -----------------------------------------------------
+    // GENERATE OR UPDATE RECOMMENDATIONS
+    // -----------------------------------------------------
+
     @Transactional
     public List<RecommendationResponse> generateRecommendations(
             Long analysisId, Long userId) {
 
         Analysis analysis = getAnalysis(analysisId, userId);
 
-        // Remove previously generated recommendations.
-        recommendationRepository.deleteByAnalysisId(analysisId);
+        // Load existing recommendations.
+        List<Recommendation> existingRecommendations =
+                recommendationRepository
+                        .findByAnalysisIdOrderByCreatedAtDesc(analysisId);
 
-        // Load metrics belonging to this analysis.
+        // Match existing recommendations using their titles.
+        Map<String, Recommendation> existingMap = new HashMap<>();
+
+        for (Recommendation existing : existingRecommendations) {
+
+            String key = normalizeTitle(existing.getTitle());
+
+            existingMap.put(key, existing);
+        }
+
+        // Load latest stored metrics.
         List<AnalysisMetric> metrics =
                 metricRepository.findByAnalysisIdOrderByCreatedAtDesc(
                         analysisId);
 
         // Generate recommendations using predefined rules.
-        List<Recommendation> recommendations =
+        List<Recommendation> generatedRecommendations =
                 recommendationEngine.generateRecommendations(
                         analysis, metrics);
 
-        // Save generated recommendations.
-        return recommendationRepository.saveAll(recommendations)
+        List<Recommendation> finalRecommendations =
+                new ArrayList<>();
+
+        Set<String> generatedTitles = new HashSet<>();
+
+        for (Recommendation generated : generatedRecommendations) {
+
+            String key = normalizeTitle(generated.getTitle());
+
+            // Prevent duplicate generated recommendations.
+            if (!generatedTitles.add(key)) {
+                continue;
+            }
+
+            Recommendation existing = existingMap.get(key);
+
+            if (existing != null) {
+
+                // Update recommendation details.
+                existing.setDescription(generated.getDescription());
+
+                existing.setSuggestedAction(
+                        generated.getSuggestedAction());
+
+                existing.setSeverity(generated.getSeverity());
+
+                // IMPORTANT:
+                // Preserve the existing recommendation status.
+                // Do not reset RESOLVED or IN_PROGRESS to OPEN.
+
+                finalRecommendations.add(existing);
+
+            } else {
+
+                // New recommendation.
+                generated.setAnalysis(analysis);
+
+                finalRecommendations.add(generated);
+            }
+        }
+
+        // Remove recommendations that are no longer generated.
+        for (Recommendation existing : existingRecommendations) {
+
+            String key = normalizeTitle(existing.getTitle());
+
+            if (!generatedTitles.contains(key)) {
+                recommendationRepository.delete(existing);
+            }
+        }
+
+        // Save updated and newly generated recommendations.
+        return recommendationRepository.saveAll(finalRecommendations)
                 .stream()
                 .map(RecommendationResponse::from)
                 .toList();
     }
+
+    // -----------------------------------------------------
+    // GET RECOMMENDATIONS
+    // -----------------------------------------------------
 
     @Transactional(readOnly = true)
     public List<RecommendationResponse> getRecommendations(
@@ -69,6 +146,10 @@ public class RecommendationService {
                 .map(RecommendationResponse::from)
                 .toList();
     }
+
+    // -----------------------------------------------------
+    // UPDATE RECOMMENDATION STATUS
+    // -----------------------------------------------------
 
     @Transactional
     public RecommendationResponse updateStatus(
@@ -93,6 +174,10 @@ public class RecommendationService {
                 recommendationRepository.save(recommendation));
     }
 
+    // -----------------------------------------------------
+    // DELETE RECOMMENDATIONS
+    // -----------------------------------------------------
+
     @Transactional
     public void deleteRecommendations(Long analysisId, Long userId) {
 
@@ -100,6 +185,21 @@ public class RecommendationService {
 
         recommendationRepository.deleteByAnalysisId(analysisId);
     }
+
+    // -----------------------------------------------------
+    // NORMALIZE TITLE FOR MATCHING
+    // -----------------------------------------------------
+
+    private String normalizeTitle(String title) {
+
+        return title == null
+                ? ""
+                : title.trim().toLowerCase();
+    }
+
+    // -----------------------------------------------------
+    // VERIFY ANALYSIS OWNERSHIP
+    // -----------------------------------------------------
 
     private Analysis getAnalysis(Long analysisId, Long userId) {
 
