@@ -11,7 +11,11 @@ import { initializeSettings } from "./settings.js";
 // =========================================================
 
 // Backend configuration
-const API_BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+        ? "http://localhost:8080/api"
+        : "https://qualitrack-n0ku.onrender.com/api";
 
 // =========================================================
 // SESSION MANAGEMENT
