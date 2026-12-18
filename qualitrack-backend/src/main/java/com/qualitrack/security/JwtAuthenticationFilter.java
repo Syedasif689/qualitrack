@@ -36,14 +36,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     // Skip JWT processing for public authentication endpoints
     // and browser CORS preflight requests.
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
+    
+@Override
+protected boolean shouldNotFilter(HttpServletRequest request) {
 
-        String path = request.getServletPath();
+    String path = request.getServletPath();
 
-        return request.getMethod().equalsIgnoreCase("OPTIONS")
-                || path.startsWith("/api/auth/");
-    }
+    return request.getMethod().equalsIgnoreCase("OPTIONS")
+            || path.startsWith("/api/auth/")
+            || path.equals("/api/health");
+}
+
 
     @Override
     protected void doFilterInternal(
