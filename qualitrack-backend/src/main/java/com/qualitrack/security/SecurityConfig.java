@@ -77,6 +77,7 @@ public class SecurityConfig {
     // Allow registration and login
     .requestMatchers("/api/auth/**").permitAll()
     .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+.requestMatchers(HttpMethod.HEAD, "/api/health").permitAll()
 
     // Allow Spring Boot internal error dispatches
     .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
