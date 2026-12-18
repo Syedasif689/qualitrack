@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import jakarta.servlet.DispatcherType;
 
 @Configuration
@@ -75,6 +76,7 @@ public class SecurityConfig {
 
     // Allow registration and login
     .requestMatchers("/api/auth/**").permitAll()
+    .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
 
     // Allow Spring Boot internal error dispatches
     .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

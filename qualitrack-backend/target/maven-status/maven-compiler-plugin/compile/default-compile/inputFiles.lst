@@ -6,6 +6,7 @@ D:\software quality analysis platform\qualitrack-backend\src\main\java\com\quali
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\config\SonarQubeConfig.java
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\AnalysisMetricController.java
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\AuthController.java
+D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\HealthController.java
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\RecommendationController.java
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\SonarQubeSyncController.java
 D:\software quality analysis platform\qualitrack-backend\src\main\java\com\qualitrack\controller\SonarQubeTestController.java
