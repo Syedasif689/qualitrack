@@ -25,6 +25,9 @@ export function initializeAnalysis() {
     const repositoryDropdown = document.getElementById("repositoryDropdown");
 
     const analyzeButton = document.getElementById("analyzeRepositoryBtn");
+    const publicAnalysisConsent = document.getElementById(
+    "publicAnalysisConsent"
+);
     const message = document.getElementById("analysisMessage");
 
     // Repository preview
@@ -447,10 +450,31 @@ export function initializeAnalysis() {
     // ANALYZE / VALIDATE BUTTON
     // =====================================
 
-    analyzeButton?.addEventListener("click", () => {
+   analyzeButton?.addEventListener("click", async () => {
 
-        clearMessage();
-        hideRepositoryPreview();
+    clearMessage();
+    hideRepositoryPreview();
+
+    // ---------------------------------
+    // PUBLIC ANALYSIS CONSENT
+    // ---------------------------------
+
+    if (!publicAnalysisConsent?.checked) {
+
+        showMessage(
+            "Please read and accept the public analysis consent before continuing.",
+            "error"
+        );
+
+        updateValidationStatus(
+            "Public analysis consent is required.",
+            "error"
+        );
+
+        publicAnalysisConsent?.focus();
+
+        return;
+    }
 
         // ---------------------------------
         // GITHUB SOURCE
@@ -512,17 +536,48 @@ export function initializeAnalysis() {
                 location: repository.url
             });
 
-            showMessage(
-                "GitHub URL format validated successfully. Repository existence and access have not yet been verified.",
-                "success"
-            );
+            try {
 
-            updateValidationStatus(
-                "URL format valid. Backend repository verification is pending.",
-                "success"
-            );
+    updateValidationStatus(
+        "Submitting repository...",
+        "pending"
+    );
 
-            return;
+    const response = await window.QualiTrackAPI.post(
+        "/analysis",
+        {
+            projectName: repository.name,
+            sourceType: "GITHUB",
+            repositoryUrl: repository.url,
+            publicAnalysisConsent: true
+        }
+    );
+
+    showMessage(
+        `Repository submitted successfully. Analysis ID: ${response.id}.`,
+        "success"
+    );
+
+    updateValidationStatus(
+        `Submission created. Current status: ${response.status}.`,
+        "success"
+    );
+
+} catch (error) {
+
+    showMessage(
+        error.message || "Failed to submit repository.",
+        "error"
+    );
+
+    updateValidationStatus(
+        "Repository submission failed.",
+        "error"
+    );
+
+}
+
+return;
         }
 
         // ---------------------------------

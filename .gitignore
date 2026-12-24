@@ -1,0 +1,18 @@
+# Maven build output
+**/target/
+
+# Sonar analysis data
+**/.sonar/
+**/.scannerwork/
+
+# Application logs
+**/logs/
+**/*.log
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# Local application configuration
+**/application-local.properties

@@ -25,6 +25,8 @@ public class Analysis {
 
     @Column(name = "repository_url", length = 2048)
     private String repositoryUrl;
+    @Column(name = "public_analysis_consent", nullable = false)
+private boolean publicAnalysisConsent = false;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -35,6 +37,9 @@ public class Analysis {
 
     @Column(name = "sonar_project_key", length = 255)
     private String sonarProjectKey;
+
+    @Column(name = "failure_reason", length = 2000)
+private String failureReason;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -121,4 +126,19 @@ public class Analysis {
     public void setCompletedAt(LocalDateTime completedAt) {
         this.completedAt = completedAt;
     }
+
+    public boolean isPublicAnalysisConsent() {
+    return publicAnalysisConsent;
+}
+
+public void setPublicAnalysisConsent(boolean publicAnalysisConsent) {
+    this.publicAnalysisConsent = publicAnalysisConsent;
+}
+public String getFailureReason() {
+    return failureReason;
+}
+
+public void setFailureReason(String failureReason) {
+    this.failureReason = failureReason;
+}
 }

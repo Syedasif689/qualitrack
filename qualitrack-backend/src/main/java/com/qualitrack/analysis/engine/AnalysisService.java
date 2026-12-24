@@ -13,8 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.qualitrack.dto.response.AnalysisStatisticsResponse;
+import java.time.LocalDateTime;
 
-@Service
+@Service("analysisEngineService")
 public class AnalysisService {
 
     private final AnalysisRepository analysisRepository;
@@ -34,7 +35,8 @@ public class AnalysisService {
             Long userId,
             String projectName,
             SourceType sourceType,
-            String repositoryUrl) {
+           String repositoryUrl,
+           Boolean publicAnalysisConsent) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
@@ -46,6 +48,7 @@ public class AnalysisService {
         analysis.setProjectName(projectName);
         analysis.setSourceType(sourceType);
         analysis.setRepositoryUrl(repositoryUrl);
+        analysis.setPublicAnalysisConsent(publicAnalysisConsent);
         analysis.setStatus(AnalysisStatus.PENDING);
 
         return analysisRepository.save(analysis);
@@ -132,6 +135,84 @@ public AnalysisStatisticsResponse getStatistics(Long userId) {
             failed,
             successRate
     );
+}
+
+// GET ANALYSIS FOR BACKGROUND WORKER
+@Transactional(readOnly = true)
+public Analysis getAnalysisForWorker(Long analysisId) {
+
+    return analysisRepository.findByIdWithUser(analysisId)
+            .orElseThrow(() ->
+                    new IllegalArgumentException(
+                            "Analysis not found: " + analysisId
+                    ));
+}
+
+
+// SAVE ANALYSIS RESULTS
+@Transactional
+public void saveAnalysisResults(
+        Long analysisId,
+        String language,
+        String sonarProjectKey) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before saving results."
+        );
+    }
+
+    analysis.setLanguage(language);
+    analysis.setSonarProjectKey(sonarProjectKey);
+
+    analysisRepository.save(analysis);
+}
+
+
+// MARK ANALYSIS AS COMPLETED
+@Transactional
+public void completeAnalysis(Long analysisId) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before completion."
+        );
+    }
+
+    analysis.setStatus(AnalysisStatus.COMPLETED);
+    analysis.setCompletedAt(LocalDateTime.now());
+    analysis.setFailureReason(null);
+
+    analysisRepository.save(analysis);
+}
+
+
+// MARK ANALYSIS AS FAILED
+@Transactional
+public void failAnalysis(Long analysisId, String reason) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before marking it FAILED."
+        );
+    }
+
+    analysis.setStatus(AnalysisStatus.FAILED);
+    analysis.setCompletedAt(LocalDateTime.now());
+
+    analysis.setFailureReason(
+            reason == null || reason.isBlank()
+                    ? "Analysis failed due to an unexpected error."
+                    : reason.substring(0, Math.min(reason.length(), 2000))
+    );
+
+    analysisRepository.save(analysis);
 }
 
 }

@@ -208,4 +208,90 @@ public class RecommendationService {
                         HttpStatus.NOT_FOUND,
                         "Analysis not found"));
     }
+
+// -----------------------------------------------------
+// WORKER: GENERATE RECOMMENDATIONS
+// -----------------------------------------------------
+
+@Transactional
+public List<RecommendationResponse> generateRecommendationsForWorker(
+        Long analysisId) {
+
+    Analysis analysis = analysisRepository.findById(analysisId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Analysis not found: " + analysisId
+            ));
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Recommendations can only be generated for RUNNING analyses."
+        );
+    }
+
+    List<Recommendation> existingRecommendations =
+            recommendationRepository
+                    .findByAnalysisIdOrderByCreatedAtDesc(analysisId);
+
+    Map<String, Recommendation> existingMap = new HashMap<>();
+
+    for (Recommendation existing : existingRecommendations) {
+        existingMap.put(
+                normalizeTitle(existing.getTitle()),
+                existing
+        );
+    }
+
+    List<AnalysisMetric> metrics =
+            metricRepository.findByAnalysisIdOrderByCreatedAtDesc(
+                    analysisId
+            );
+
+    List<Recommendation> generatedRecommendations =
+            recommendationEngine.generateRecommendations(
+                    analysis, metrics
+            );
+
+    List<Recommendation> finalRecommendations = new ArrayList<>();
+    Set<String> generatedTitles = new HashSet<>();
+
+    for (Recommendation generated : generatedRecommendations) {
+
+        String key = normalizeTitle(generated.getTitle());
+
+        if (!generatedTitles.add(key)) {
+            continue;
+        }
+
+        Recommendation existing = existingMap.get(key);
+
+        if (existing != null) {
+
+            existing.setDescription(generated.getDescription());
+            existing.setSuggestedAction(generated.getSuggestedAction());
+            existing.setSeverity(generated.getSeverity());
+
+            finalRecommendations.add(existing);
+
+        } else {
+
+            generated.setAnalysis(analysis);
+            finalRecommendations.add(generated);
+        }
+    }
+
+    for (Recommendation existing : existingRecommendations) {
+
+        String key = normalizeTitle(existing.getTitle());
+
+        if (!generatedTitles.contains(key)) {
+            recommendationRepository.delete(existing);
+        }
+    }
+
+    return recommendationRepository.saveAll(finalRecommendations)
+            .stream()
+            .map(RecommendationResponse::from)
+            .toList();
+}
+
 }

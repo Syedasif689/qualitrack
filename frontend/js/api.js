@@ -70,7 +70,7 @@ async function apiRequest(endpoint, options = {}) {
 
     // Handle expired or invalid sessions.
     if (
-        (response.status === 401 || response.status === 403) &&
+        response.status === 401 &&
         token &&
         !endpoint.startsWith("/auth/")
     ) {

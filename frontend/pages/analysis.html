@@ -1,4 +1,4 @@
-
+﻿
 <section class="analysis-page">
 
     <!-- PAGE HEADER -->
@@ -176,7 +176,7 @@
                     No file selected
 
                 </p>
-                
+
 
                 <button
                     type="button"
@@ -208,22 +208,22 @@
 
                 <div class="repository-detail">
                     <small>Repository Name</small>
-                    <p id="previewRepositoryName">—</p>
+                    <p id="previewRepositoryName">â€”</p>
                 </div>
 
                 <div class="repository-detail">
                     <small>Owner</small>
-                    <p id="previewRepositoryOwner">—</p>
+                    <p id="previewRepositoryOwner">â€”</p>
                 </div>
 
                 <div class="repository-detail">
                     <small>Source</small>
-                    <p id="previewRepositorySource">—</p>
+                    <p id="previewRepositorySource">â€”</p>
                 </div>
 
                 <div class="repository-detail">
                     <small>File / URL</small>
-                    <p id="previewRepositoryLocation">—</p>
+                    <p id="previewRepositoryLocation">â€”</p>
                 </div>
 
             </div>
@@ -259,6 +259,7 @@
 
         </div>
 
+
         <!-- FEEDBACK MESSAGE -->
         <div
             id="analysisMessage"
@@ -266,6 +267,43 @@
             role="status"
             aria-live="polite">
         </div>
+
+<!-- PUBLIC ANALYSIS CONSENT -->
+<div class="public-analysis-consent">
+
+    <div class="consent-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+
+        <div>
+            <h4>Important: Public Source Code Analysis</h4>
+
+            <p>
+                QualiTrack currently uses SonarCloud public projects
+                to analyze submitted repositories. Your source code
+                and associated analysis information may be publicly
+                accessible.
+            </p>
+
+            <p>
+                Do not submit confidential code, passwords, API keys,
+                access tokens, or sensitive personal information.
+            </p>
+        </div>
+    </div>
+
+    <label class="consent-checkbox">
+        <input
+            type="checkbox"
+            id="publicAnalysisConsent">
+
+        <span>
+            I understand that my submitted source code and analysis
+            information may be publicly accessible, and I consent
+            to this public analysis.
+        </span>
+    </label>
+
+</div>
 
         <!-- VALIDATE BUTTON -->
         <button

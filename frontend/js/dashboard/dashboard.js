@@ -5,6 +5,7 @@ import { initializeAnalysis } from "./analysis.js";
 import { initializeMetrics } from "./metrics.js";
 import { initializeRecommendations } from "./recommendations.js";
 import { initializeSettings } from "./settings.js";
+import { initializeAnalysisHistory } from "./analysis-history.js";
 
 // =========================================================
 // QUALITRACK DASHBOARD — AUTHENTICATED VERSION
@@ -251,7 +252,7 @@ async function loadComponent(containerId, filePath) {
 // =========================================================
 
 async function loadPage(pageName) {
-
+console.log("Requested dashboard page:", pageName);
     const content =
         document.getElementById("dashboard-content");
 
@@ -301,6 +302,11 @@ if (!response.ok) {
             case "recommendations":
                 initializeRecommendations();
                 break;
+          case "history":
+    console.log("History initializer found!");
+    initializeAnalysisHistory();
+    break;
+
 
             default:
                 console.warn(

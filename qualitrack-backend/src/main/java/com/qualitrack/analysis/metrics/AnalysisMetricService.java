@@ -146,4 +146,71 @@ public AnalysisMetricResponse addMetric(
                 .map(AnalysisMetricResponse::from)
                 .toList();
     }
+
+
+    // -----------------------------------------------------
+    // WORKER: SYNC SONARCLOUD METRICS
+    // -----------------------------------------------------
+
+    @Transactional
+    public List<AnalysisMetricResponse> syncSonarQubeMetricsForWorker(
+            Long analysisId,
+            String projectKey) {
+
+        Analysis analysis = analysisRepository.findById(analysisId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Analysis not found: " + analysisId
+                ));
+
+        if (analysis.getSonarProjectKey() == null
+                || !analysis.getSonarProjectKey().equals(projectKey)) {
+            throw new IllegalStateException(
+                    "SonarCloud project key does not match the analysis."
+            );
+        }
+
+        SonarQubeMetricsResponse sonarResponse =
+                sonarQubeService.getProjectMeasures(projectKey);
+
+        Map<String, MetricType> metricTypes = Map.of(
+                "bugs", MetricType.NUMERIC,
+                "vulnerabilities", MetricType.NUMERIC,
+                "code_smells", MetricType.NUMERIC,
+                "coverage", MetricType.NUMERIC,
+                "duplicated_lines_density", MetricType.NUMERIC,
+                "security_rating", MetricType.RATING,
+                "reliability_rating", MetricType.RATING,
+                "sqale_rating", MetricType.RATING
+        );
+
+        for (SonarQubeMetricsResponse.Metric sonarMetric
+                : sonarResponse.metrics()) {
+
+            MetricType metricType = metricTypes.get(sonarMetric.metric());
+
+            if (metricType == null) {
+                continue;
+            }
+
+            String metricKey = sonarMetric.metric().toUpperCase();
+
+            AnalysisMetric metric = metricRepository
+                    .findByAnalysisIdAndMetricKey(analysisId, metricKey)
+                    .orElseGet(AnalysisMetric::new);
+
+            metric.setAnalysis(analysis);
+            metric.setMetricKey(metricKey);
+            metric.setMetricValue(sonarMetric.value());
+            metric.setMetricType(metricType);
+
+            metricRepository.save(metric);
+        }
+
+        return metricRepository
+                .findByAnalysisIdOrderByCreatedAtDesc(analysisId)
+                .stream()
+                .map(AnalysisMetricResponse::from)
+                .toList();
+    }
+
 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
@@ -21,6 +21,9 @@
     <description>Software Quality Analytics and Continuous Improvement Platform</description>
 
     <properties>
+    <sonar.coverage.jacoco.xmlReportPaths>
+    ${project.build.directory}/site/jacoco/jacoco.xml
+     </sonar.coverage.jacoco.xmlReportPaths>
         <java.version>25</java.version>
     </properties>
 
@@ -71,6 +74,22 @@
             <scope>test</scope>
         </dependency>
 
+
+<!-- Git Repository Integration -->
+<dependency>
+    <groupId>org.eclipse.jgit</groupId>
+    <artifactId>org.eclipse.jgit</artifactId>
+    <version>7.3.0.202506031305-r</version>
+</dependency>
+
+<!-- ZIP Processing -->
+<dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-compress</artifactId>
+    <version>1.28.0</version>
+</dependency>
+
+
 <!-- JWT API -->
 <dependency>
     <groupId>io.jsonwebtoken</groupId>
@@ -93,18 +112,49 @@
     <version>0.12.6</version>
     <scope>runtime</scope>
 </dependency>
- 
 
 
     </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
+
+
+<build>
+    <plugins>
+
+        <!-- Spring Boot -->
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+
+        <!-- JaCoCo Code Coverage -->
+        <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.14</version>
+
+            <executions>
+                <execution>
+                    <id>prepare-agent</id>
+                    <goals>
+                        <goal>prepare-agent</goal>
+                    </goals>
+                </execution>
+
+                <execution>
+                    <id>report</id>
+                    <phase>verify</phase>
+                    <goals>
+                        <goal>report</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
+
+    </plugins>
+</build>
+
+
+
 
 </project>

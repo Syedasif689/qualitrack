@@ -1,0 +1,182 @@
+
+<section class="history-page">
+
+    <!-- PAGE HEADER -->
+    <div class="history-welcome">
+        <div>
+            <p class="welcome-label">ANALYSIS MANAGEMENT</p>
+            <h1>Analysis History</h1>
+            <p class="history-description">
+                Track your previous repository analyses, review their
+                results, and monitor project quality over time.
+            </p>
+        </div>
+
+        <div class="history-status">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>ANALYSIS RECORDS</span>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="history-summary">
+
+        <div class="history-stat">
+            <div class="history-stat-icon purple">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+                <h3 id="historyTotal">0</h3>
+                <p>Total Analyses</p>
+            </div>
+        </div>
+
+        <div class="history-stat">
+            <div class="history-stat-icon green">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <h3 id="historyCompleted">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <div class="history-stat">
+            <div class="history-stat-icon red">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div>
+                <h3 id="historyFailed">0</h3>
+                <p>Failed</p>
+            </div>
+        </div>
+
+        <div class="history-stat">
+            <div class="history-stat-icon blue">
+                <i class="fa-solid fa-spinner"></i>
+            </div>
+            <div>
+                <h3 id="historyInProgress">0</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HISTORY TOOLBAR -->
+    <div class="history-toolbar">
+
+        <div>
+            <h2>Previous Analyses</h2>
+            <p>View and manage your repository analysis records.</p>
+        </div>
+
+        <button class="history-refresh-btn" id="refreshHistoryBtn">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            Refresh
+        </button>
+
+    </div>
+
+    <!-- SEARCH AND FILTERS -->
+    <div class="history-controls">
+
+        <div class="history-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+                type="search"
+                id="historySearch"
+                placeholder="Search projects or repositories..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="history-filters">
+
+            <button class="history-filter active" data-filter="all">
+                All
+            </button>
+
+            <button class="history-filter" data-filter="COMPLETED">
+                Completed
+            </button>
+
+            <button class="history-filter" data-filter="FAILED">
+                Failed
+            </button>
+
+            <button class="history-filter" data-filter="PENDING">
+                Pending
+            </button>
+
+            <button class="history-filter" data-filter="RUNNING">
+                Running
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="history-table-container">
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>PROJECT</th>
+                        <th>SOURCE</th>
+                        <th>LANGUAGE</th>
+                        <th>STATUS</th>
+                        <th>SUBMITTED</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+
+                    <tr>
+                        <td colspan="6" class="history-loading">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            Loading analysis history...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="history-footer">
+            <span id="historyResultCount">Loading records...</span>
+        </div>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="history-empty" id="historyEmpty" hidden>
+        <div class="history-empty-icon">
+            <i class="fa-solid fa-folder-open"></i>
+        </div>
+
+        <h3>No Analysis Records Found</h3>
+
+        <p>
+            Your repository analysis history will appear here
+            after you submit your first analysis.
+        </p>
+    </div>
+
+    <!-- ERROR STATE -->
+    <div class="history-error" id="historyError" hidden>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="historyErrorMessage">
+            Unable to load analysis history.
+        </span>
+        <button id="historyRetryBtn">Try Again</button>
+    </div>
+
+</section>
