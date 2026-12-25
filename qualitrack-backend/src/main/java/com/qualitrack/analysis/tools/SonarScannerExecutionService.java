@@ -169,24 +169,30 @@ Path logFile = diagnosticDirectory.resolve(
                 .contains("win")) {
 
             processBuilder = new ProcessBuilder(
-                    "cmd.exe",
-                    "/c",
-                    scannerCommand,
-                    "-Dsonar.host.url=https://sonarcloud.io",
-                    "-Dsonar.organization=" + sonarOrganization,
-                    "-Dsonar.projectKey=" + projectKey,
-                    "-Dsonar.projectName=" + projectName
-            );
+        "cmd.exe",
+        "/c",
+        scannerCommand,
+        "-Dsonar.host.url=https://sonarcloud.io",
+        "-Dsonar.organization=" + sonarOrganization,
+        "-Dsonar.projectKey=" + projectKey,
+        "-Dsonar.projectName=" + projectName,
+        "-Dsonar.scanner.connectTimeout=60",
+        "-Dsonar.scanner.socketTimeout=120",
+        "-Dsonar.scanner.responseTimeout=120"
+);
 
         } else {
 
             processBuilder = new ProcessBuilder(
-                    scannerCommand,
-                    "-Dsonar.host.url=https://sonarcloud.io",
-                    "-Dsonar.organization=" + sonarOrganization,
-                    "-Dsonar.projectKey=" + projectKey,
-                    "-Dsonar.projectName=" + projectName
-            );
+        scannerCommand,
+        "-Dsonar.host.url=https://sonarcloud.io",
+        "-Dsonar.organization=" + sonarOrganization,
+        "-Dsonar.projectKey=" + projectKey,
+        "-Dsonar.projectName=" + projectName,
+        "-Dsonar.scanner.connectTimeout=60",
+        "-Dsonar.scanner.socketTimeout=120",
+        "-Dsonar.scanner.responseTimeout=120"
+);
         }
 
         processBuilder.directory(workspace.toFile());
