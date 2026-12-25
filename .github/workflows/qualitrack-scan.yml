@@ -1,0 +1,100 @@
+
+name: QualiTrack Repository Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      analysis_id:
+        description: "QualiTrack analysis ID"
+        required: true
+        type: string
+      repository_url:
+        description: "Public GitHub repository URL to analyze"
+        required: true
+        type: string
+      project_key:
+        description: "SonarCloud project key"
+        required: true
+        type: string
+      project_name:
+        description: "Project name"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Run SonarCloud Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Validate inputs
+        env:
+          REPOSITORY_URL: ${{ inputs.repository_url }}
+          PROJECT_KEY: ${{ inputs.project_key }}
+          PROJECT_NAME: ${{ inputs.project_name }}
+        run: |
+          if [[ ! "$REPOSITORY_URL" =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\.git)?/?$ ]]; then
+            echo "Invalid GitHub repository URL."
+            exit 1
+          fi
+
+          if [[ ! "$PROJECT_KEY" =~ ^[A-Za-z0-9_.:-]+$ ]]; then
+            echo "Invalid SonarCloud project key."
+            exit 1
+          fi
+
+          if [[ -z "$PROJECT_NAME" || ${#PROJECT_NAME} -gt 150 ]]; then
+            echo "Invalid project name."
+            exit 1
+          fi
+
+      - name: Clone submitted repository
+        env:
+          REPOSITORY_URL: ${{ inputs.repository_url }}
+        run: |
+          git clone --depth 1 "$REPOSITORY_URL" source
+          echo "Repository cloned successfully."
+          echo "Files found: $(find source -type f | wc -l)"
+
+      - name: Check repository size and file count
+        run: |
+          FILE_COUNT=$(find source -type f | wc -l)
+          REPO_SIZE=$(du -sm source | cut -f1)
+
+          echo "Files: $FILE_COUNT"
+          echo "Repository size: ${REPO_SIZE} MB"
+
+          if [ "$FILE_COUNT" -eq 0 ]; then
+            echo "Repository is empty."
+            exit 1
+          fi
+
+          if [ "$REPO_SIZE" -gt 1000 ]; then
+            echo "Repository exceeds the 1000 MB limit."
+            exit 1
+          fi
+
+      - name: Configure SonarCloud project
+        env:
+          PROJECT_KEY: ${{ inputs.project_key }}
+          PROJECT_NAME: ${{ inputs.project_name }}
+        run: |
+          cat > source/sonar-project.properties <<EOF
+          sonar.organization=syedasif689
+          sonar.projectKey=$PROJECT_KEY
+          sonar.projectName=$PROJECT_NAME
+          sonar.sources=.
+          sonar.sourceEncoding=UTF-8
+          EOF
+
+      - name: Run SonarCloud Analysis
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          projectBaseDir: source

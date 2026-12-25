@@ -338,7 +338,65 @@ Path logFile = diagnosticDirectory.resolve(
         }
 
         return taskId;
+}
+    // CHECK SONARCLOUD TASK STATUS WITHOUT WAITING
+    public SonarTaskStatus checkAnalysisStatus(String taskId)
+            throws IOException {
+
+        if (taskId == null || taskId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "SonarCloud task ID cannot be empty."
+            );
+        }
+
+        Map response = sonarQubeRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/ce/task")
+                        .queryParam("id", taskId)
+                        .build())
+                .retrieve()
+                .body(Map.class);
+
+        if (response == null) {
+            throw new IOException("Empty response from SonarCloud.");
+        }
+
+        Map<?, ?> task = (Map<?, ?>) response.get("task");
+
+        if (task == null) {
+            throw new IOException(
+                    "SonarCloud task information not found."
+            );
+        }
+
+        String status = (String) task.get("status");
+
+        if ("SUCCESS".equals(status)) {
+
+            String analysisId = (String) task.get("analysisId");
+
+            if (analysisId == null || analysisId.isBlank()) {
+                throw new IOException(
+                        "SonarCloud completed without an analysis ID."
+                );
+            }
+
+            return new SonarTaskStatus(status, analysisId);
+        }
+
+        if ("FAILED".equals(status) || "CANCELED".equals(status)
+                || "PENDING".equals(status)
+                || "IN_PROGRESS".equals(status)) {
+
+            return new SonarTaskStatus(status, null);
+        }
+
+        throw new IOException(
+                "Unexpected SonarCloud task status: " + status
+        );
     }
+
+
 
     public String waitForAnalysis(String taskId)
             throws InterruptedException, IOException {

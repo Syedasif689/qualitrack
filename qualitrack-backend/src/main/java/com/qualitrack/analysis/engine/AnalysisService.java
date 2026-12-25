@@ -171,6 +171,76 @@ public void saveAnalysisResults(
 }
 
 
+// PREPARE ANALYSIS FOR GITHUB ACTIONS
+@Transactional
+public void prepareForGitHubActions(
+        Long analysisId,
+        String sonarProjectKey) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before GitHub Actions dispatch."
+        );
+    }
+
+    analysis.setSonarProjectKey(sonarProjectKey);
+
+    analysisRepository.save(analysis);
+}
+
+// SAVE GITHUB ACTIONS SONARCLOUD TASK ID
+@Transactional
+public void saveSonarTaskId(
+        Long analysisId,
+        String taskId,
+        String projectKey) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before saving SonarCloud task ID."
+        );
+    }
+
+    if (taskId == null || taskId.isBlank()
+            || projectKey == null
+            || !projectKey.equals(analysis.getSonarProjectKey())) {
+        throw new IllegalArgumentException(
+                "Invalid SonarCloud task information."
+        );
+    }
+
+    analysis.setSonarCeTaskId(taskId);
+
+    analysisRepository.save(analysis);
+}
+// RECORD TEMPORARY COMPLETION FAILURE
+@Transactional
+public int recordCompletionRetry(Long analysisId) {
+
+    Analysis analysis = getAnalysisForWorker(analysisId);
+
+    if (analysis.getStatus() != AnalysisStatus.RUNNING) {
+        throw new IllegalStateException(
+                "Analysis must be RUNNING before recording a retry."
+        );
+    }
+
+    int retries = analysis.getCompletionRetryCount() == null
+            ? 0
+            : analysis.getCompletionRetryCount();
+
+    retries++;
+
+    analysis.setCompletionRetryCount(retries);
+    analysisRepository.save(analysis);
+
+    return retries;
+}
+
 // MARK ANALYSIS AS COMPLETED
 @Transactional
 public void completeAnalysis(Long analysisId) {
@@ -186,6 +256,7 @@ public void completeAnalysis(Long analysisId) {
     analysis.setStatus(AnalysisStatus.COMPLETED);
     analysis.setCompletedAt(LocalDateTime.now());
     analysis.setFailureReason(null);
+    analysis.setCompletionRetryCount(0);
 
     analysisRepository.save(analysis);
 }

@@ -3,6 +3,8 @@ package com.qualitrack.security;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,8 +16,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import jakarta.servlet.DispatcherType;
 
 @Configuration
 @EnableWebSecurity
@@ -33,20 +33,19 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-       configuration.setAllowedOrigins(List.of(
-    "http://localhost:5500",
-    "https://qualitrack-beta.vercel.app"
-));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5500",
+                "https://qualitrack-beta.vercel.app"
+        ));
 
-                 configuration.setAllowedMethods(
-    List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-);
+        configuration.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "PATCH",
+                "DELETE", "OPTIONS", "HEAD"
+        ));
 
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type")
-        );
-
+        configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
@@ -61,37 +60,52 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .cors(cors -> cors.configurationSource(
+                    corsConfigurationSource()
+            ))
 
             .csrf(csrf -> csrf.disable())
 
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                    .sessionCreationPolicy(
+                            SessionCreationPolicy.STATELESS
+                    )
             )
 
-           .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> auth
 
-    // Allow browser preflight requests
-    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(
+                            HttpMethod.OPTIONS, "/**"
+                    ).permitAll()
 
-    // Allow registration and login
-    .requestMatchers("/api/auth/**").permitAll()
-    .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
-.requestMatchers(HttpMethod.HEAD, "/api/health").permitAll()
+                    .requestMatchers(
+                            "/api/auth/**"
+                    ).permitAll()
 
-    // Allow Spring Boot internal error dispatches
-    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                    .requestMatchers(
+                            HttpMethod.GET, "/api/health"
+                    ).permitAll()
 
-    // Allow the error endpoint
-    .requestMatchers("/error").permitAll()
+                    .requestMatchers(
+                            HttpMethod.HEAD, "/api/health"
+                    ).permitAll()
 
-    // Protect all remaining endpoints
-    .anyRequest().authenticated()
-)
+                    .requestMatchers(
+                            "/api/analysis/internal/github-callback"
+                    ).permitAll()
+
+                    .dispatcherTypeMatchers(
+                            DispatcherType.ERROR
+                    ).permitAll()
+
+                    .requestMatchers("/error").permitAll()
+
+                    .anyRequest().authenticated()
+            )
 
             .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
+                    jwtAuthenticationFilter,
+                    UsernamePasswordAuthenticationFilter.class
             )
 
             .httpBasic(basic -> basic.disable())

@@ -38,6 +38,11 @@ private boolean publicAnalysisConsent = false;
     @Column(name = "sonar_project_key", length = 255)
     private String sonarProjectKey;
 
+    @Column(name = "sonar_ce_task_id", length = 255)
+private String sonarCeTaskId;
+   @Column(name = "completion_retry_count", nullable = false)
+private Integer completionRetryCount = 0;
+
     @Column(name = "failure_reason", length = 2000)
 private String failureReason;
 
@@ -140,5 +145,21 @@ public String getFailureReason() {
 
 public void setFailureReason(String failureReason) {
     this.failureReason = failureReason;
+}
+
+public String getSonarCeTaskId() {
+    return sonarCeTaskId;
+}
+
+public void setSonarCeTaskId(String sonarCeTaskId) {
+    this.sonarCeTaskId = sonarCeTaskId;
+}
+
+public Integer getCompletionRetryCount() {
+    return completionRetryCount;
+}
+
+public void setCompletionRetryCount(Integer completionRetryCount) {
+    this.completionRetryCount = completionRetryCount;
 }
 }

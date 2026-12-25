@@ -24,13 +24,21 @@ import com.qualitrack.dto.response.AnalysisStatisticsResponse;
 
 import java.util.List;
 
+import com.qualitrack.dto.request.GitHubAnalysisCallbackRequest;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import java.security.MessageDigest;
+
 @RestController
 @RequestMapping("/api/analysis")
 public class AnalysisController {
 
+
     private final AnalysisService analysisService;
     private final AnalysisRepository analysisRepository;
     private final UserRepository userRepository;
+     @Value("${app.github.callback-secret:}")
+private String callbackSecret;
 
     public AnalysisController(
             AnalysisService analysisService,
@@ -216,5 +224,80 @@ public ResponseEntity<AnalysisStatisticsResponse> getStatistics(
                         HttpStatus.UNAUTHORIZED,
                         "User not found"
                 ));
+    }
+
+    // GITHUB ACTIONS CALLBACK
+    @PostMapping("/internal/github-callback")
+    public ResponseEntity<Void> githubAnalysisCallback(
+            @RequestHeader(
+                    value = "X-QualiTrack-Secret",
+                    required = false
+            ) String suppliedSecret,
+            @Valid @RequestBody GitHubAnalysisCallbackRequest request) {
+
+        if (callbackSecret == null || callbackSecret.isBlank()
+                || suppliedSecret == null
+                || !MessageDigest.isEqual(
+                        callbackSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        suppliedSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid callback authentication."
+            );
+        }
+
+        Analysis analysis = analysisRepository
+                .findById(request.analysisId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Analysis not found."
+                ));
+
+        if (analysis.getStatus() != AnalysisStatus.RUNNING
+                || analysis.getSourceType() != SourceType.GITHUB
+                || !analysis.isPublicAnalysisConsent()
+                || !request.projectKey().equals(analysis.getSonarProjectKey())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Callback does not match the active analysis."
+            );
+        }
+
+        if (Boolean.TRUE.equals(request.success())) {
+
+            if (request.taskId() == null || request.taskId().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "SonarCloud task ID is required for successful scans."
+                );
+            }
+
+            analysisService.saveSonarTaskId(
+                    request.analysisId(),
+                    request.taskId(),
+                    request.projectKey()
+            );
+
+            if (request.language() != null
+                    && !request.language().isBlank()) {
+
+                analysisService.saveAnalysisResults(
+                        request.analysisId(),
+                        request.language(),
+                        request.projectKey()
+                );
+            }
+
+        } else {
+
+            analysisService.failAnalysis(
+                    request.analysisId(),
+                    request.failureReason()
+            );
+        }
+
+        return ResponseEntity.accepted().build();
     }
 }
