@@ -32,11 +32,19 @@ jobs:
 
     steps:
       - name: Validate inputs
+        id: validate
+        continue-on-error: true
         env:
+          ANALYSIS_ID: ${{ inputs.analysis_id }}
           REPOSITORY_URL: ${{ inputs.repository_url }}
           PROJECT_KEY: ${{ inputs.project_key }}
           PROJECT_NAME: ${{ inputs.project_name }}
         run: |
+          if [[ ! "$ANALYSIS_ID" =~ ^[0-9]+$ ]]; then
+            echo "Invalid analysis ID."
+            exit 1
+          fi
+
           if [[ ! "$REPOSITORY_URL" =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\.git)?/?$ ]]; then
             echo "Invalid GitHub repository URL."
             exit 1
@@ -53,6 +61,9 @@ jobs:
           fi
 
       - name: Clone submitted repository
+        id: clone
+        if: steps.validate.outcome == 'success'
+        continue-on-error: true
         env:
           REPOSITORY_URL: ${{ inputs.repository_url }}
         run: |
@@ -61,6 +72,9 @@ jobs:
           echo "Files found: $(find source -type f | wc -l)"
 
       - name: Check repository size and file count
+        id: size
+        if: steps.clone.outcome == 'success'
+        continue-on-error: true
         run: |
           FILE_COUNT=$(find source -type f | wc -l)
           REPO_SIZE=$(du -sm source | cut -f1)
@@ -78,7 +92,43 @@ jobs:
             exit 1
           fi
 
+      - name: Detect programming languages
+        id: languages
+        if: steps.size.outcome == 'success'
+        run: |
+          cd source
+
+          LANGUAGES=()
+
+          has_files() {
+            find . -type f "$@" -print -quit | grep -q .
+          }
+
+          has_files -iname '*.java' && LANGUAGES+=("Java")
+          has_files -iname '*.js' -o -iname '*.jsx' && LANGUAGES+=("JavaScript")
+          has_files -iname '*.ts' -o -iname '*.tsx' && LANGUAGES+=("TypeScript")
+          has_files -iname '*.py' && LANGUAGES+=("Python")
+          has_files -iname '*.cs' && LANGUAGES+=("C#")
+          has_files -iname '*.cpp' -o -iname '*.cc' -o -iname '*.c' && LANGUAGES+=("C/C++")
+          has_files -iname '*.go' && LANGUAGES+=("Go")
+          has_files -iname '*.php' && LANGUAGES+=("PHP")
+          has_files -iname '*.rb' && LANGUAGES+=("Ruby")
+          has_files -iname '*.kt' && LANGUAGES+=("Kotlin")
+          has_files -iname '*.rs' && LANGUAGES+=("Rust")
+
+          if [ ${#LANGUAGES[@]} -eq 0 ]; then
+            LANGUAGE="Unknown"
+          else
+            LANGUAGE=$(IFS=,; echo "${LANGUAGES[*]}")
+          fi
+
+          echo "Detected languages: $LANGUAGE"
+          echo "language=$LANGUAGE" >> "$GITHUB_OUTPUT"
+
       - name: Configure SonarCloud project
+        id: configure
+        if: steps.size.outcome == 'success'
+        continue-on-error: true
         env:
           PROJECT_KEY: ${{ inputs.project_key }}
           PROJECT_NAME: ${{ inputs.project_name }}
@@ -92,9 +142,99 @@ jobs:
           EOF
 
       - name: Run SonarCloud Analysis
+        id: scan
+        if: steps.configure.outcome == 'success'
+        continue-on-error: true
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
         with:
           projectBaseDir: source
+
+      - name: Report result to QualiTrack
+        if: always()
+        env:
+          ANALYSIS_ID: ${{ inputs.analysis_id }}
+          PROJECT_KEY: ${{ inputs.project_key }}
+          LANGUAGE: ${{ steps.languages.outputs.language }}
+          VALIDATE_RESULT: ${{ steps.validate.outcome }}
+          CLONE_RESULT: ${{ steps.clone.outcome }}
+          SIZE_RESULT: ${{ steps.size.outcome }}
+          CONFIGURE_RESULT: ${{ steps.configure.outcome }}
+          SCAN_RESULT: ${{ steps.scan.outcome }}
+          CALLBACK_SECRET: ${{ secrets.QUALITRACK_CALLBACK_SECRET }}
+        run: |
+          TASK_ID=""
+
+          if [ -f source/.scannerwork/report-task.txt ]; then
+            TASK_ID=$(grep '^ceTaskId=' source/.scannerwork/report-task.txt | cut -d'=' -f2-)
+          fi
+
+          SUCCESS=false
+          FAILURE_REASON=""
+
+          if [ "$VALIDATE_RESULT" = "success" ] &&
+             [ "$CLONE_RESULT" = "success" ] &&
+             [ "$SIZE_RESULT" = "success" ] &&
+             [ "$CONFIGURE_RESULT" = "success" ] &&
+             [ "$SCAN_RESULT" = "success" ] &&
+             [ -n "$TASK_ID" ]; then
+            SUCCESS=true
+          else
+            FAILURE_REASON=""
+
+            for STEP in validate clone size configure scan; do
+              RESULT_VAR="${STEP^^}_RESULT"
+              RESULT="${!RESULT_VAR}"
+
+              if [ "$RESULT" != "success" ]; then
+                FAILURE_REASON="${FAILURE_REASON}${STEP} step: ${RESULT}. "
+              fi
+            done
+
+            if [ -z "$TASK_ID" ]; then
+              FAILURE_REASON="${FAILURE_REASON}SonarCloud task ID was not generated."
+            fi
+          fi
+
+          if [ -z "$LANGUAGE" ]; then
+            LANGUAGE="Unknown"
+          fi
+
+          if [ -z "$CALLBACK_SECRET" ]; then
+            echo "Callback secret is missing."
+            exit 1
+          fi
+
+          PAYLOAD=$(jq -n \
+            --argjson analysisId "$ANALYSIS_ID" \
+            --arg projectKey "$PROJECT_KEY" \
+            --arg taskId "$TASK_ID" \
+            --arg language "$LANGUAGE" \
+            --argjson success "$SUCCESS" \
+            --arg failureReason "$FAILURE_REASON" \
+            '{
+              analysisId: $analysisId,
+              projectKey: $projectKey,
+              taskId: (if $taskId == "" then null else $taskId end),
+              language: $language,
+              success: $success,
+              failureReason: (if $failureReason == "" then null else $failureReason end)
+            }')
+
+          curl --fail-with-body --silent --show-error \
+            --retry 3 \
+            --retry-delay 5 \
+            -X POST \
+            "https://qualitrack-n0ku.onrender.com/api/analysis/internal/github-callback" \
+            -H "Content-Type: application/json" \
+            -H "X-QualiTrack-Secret: $CALLBACK_SECRET" \
+            -d "$PAYLOAD"
+
+          echo "Callback sent to QualiTrack."
+
+          if [ "$SUCCESS" != "true" ]; then
+            echo "Repository analysis failed: $FAILURE_REASON"
+            exit 1
+          fi
