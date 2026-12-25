@@ -1,4 +1,4 @@
-﻿
+
 package com.qualitrack.analysis.metrics;
 
 import com.qualitrack.analysis.tools.SonarQubeService;

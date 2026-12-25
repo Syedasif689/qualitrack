@@ -1,4 +1,4 @@
-﻿
+
 package com.qualitrack.analysis.recommendations;
 
 import com.qualitrack.entity.Analysis;
