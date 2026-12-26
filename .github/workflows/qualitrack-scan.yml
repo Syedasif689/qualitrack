@@ -183,6 +183,29 @@ jobs:
             -e SONAR_HOST_URL="$SONAR_HOST_URL" \
             sonarsource/sonar-scanner-cli:latest
 
+      - name: Diagnose SonarCloud task file
+        if: always()
+        run: |
+          echo "Workspace: $GITHUB_WORKSPACE"
+          echo "Checking scanner metadata..."
+          echo "All report-task.txt files:"
+          find "$GITHUB_WORKSPACE" -type f -name "report-task.txt" -print
+          
+          if [ -d source/.scannerwork ]; then
+            echo "Scanner directory exists."
+            ls -la source/.scannerwork
+          else
+            echo "Scanner directory does not exist."
+          fi
+
+          if [ -f source/.scannerwork/report-task.txt ]; then
+            echo "Report task file found:"
+            cat source/.scannerwork/report-task.txt
+          else
+            echo "report-task.txt NOT FOUND"
+            find . -name report-task.txt -type f
+          fi
+
       - name: Report result to QualiTrack
         if: always()
         env:
