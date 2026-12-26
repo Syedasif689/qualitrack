@@ -105,6 +105,8 @@ jobs:
 
           has_files -iname '*.java' && LANGUAGES+=("Java")
           has_files -iname '*.js' -o -iname '*.jsx' && LANGUAGES+=("JavaScript")
+          has_files -iname '*.html' -o -iname '*.htm' && LANGUAGES+=("HTML")
+          has_files -iname '*.css' && LANGUAGES+=("CSS")
           has_files -iname '*.ts' -o -iname '*.tsx' && LANGUAGES+=("TypeScript")
           has_files -iname '*.py' && LANGUAGES+=("Python")
           has_files -iname '*.cs' && LANGUAGES+=("C#")
