@@ -254,16 +254,40 @@ public ResponseEntity<AnalysisStatisticsResponse> getStatistics(
                         "Analysis not found."
                 ));
 
-        if (analysis.getStatus() != AnalysisStatus.RUNNING
-                || analysis.getSourceType() != SourceType.GITHUB
-                || !analysis.isPublicAnalysisConsent()
-                || !request.projectKey().equals(analysis.getSonarProjectKey())) {
+        boolean statusMatches =
+        analysis.getStatus() == AnalysisStatus.RUNNING;
 
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Callback does not match the active analysis."
+boolean sourceMatches =
+        analysis.getSourceType() == SourceType.GITHUB;
+
+boolean consentMatches =
+        analysis.isPublicAnalysisConsent();
+
+boolean projectKeyMatches =
+        request.projectKey() != null
+        && request.projectKey().equals(analysis.getSonarProjectKey());
+
+if (!statusMatches || !sourceMatches
+        || !consentMatches || !projectKeyMatches) {
+
+    org.slf4j.LoggerFactory
+            .getLogger(AnalysisController.class)
+            .error(
+                    "GitHub callback mismatch | Analysis ID: {} | "
+                    + "Status: {} | Source: {} | Consent: {} | "
+                    + "Project key matches: {}",
+                    request.analysisId(),
+                    analysis.getStatus(),
+                    analysis.getSourceType(),
+                    consentMatches,
+                    projectKeyMatches
             );
-        }
+
+    throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Callback does not match the active analysis."
+    );
+}
 
         if (Boolean.TRUE.equals(request.success())) {
 
