@@ -19,6 +19,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.List;
+import org.springframework.web.client.RestClientResponseException;
 
 @Service
 public class SonarScannerExecutionService {
@@ -131,6 +133,208 @@ public class SonarScannerExecutionService {
                 projectKey
         );
     }
+
+
+public void alignMainBranch(
+        String projectKey,
+        String defaultBranch) {
+
+    if (projectKey == null || projectKey.isBlank()
+            || defaultBranch == null || defaultBranch.isBlank()) {
+        throw new IllegalArgumentException(
+                "Project key and default branch are required."
+        );
+    }
+
+    logger.info(
+            "Aligning SonarCloud main branch. Project: {}, GitHub default: {}",
+            projectKey,
+            defaultBranch
+    );
+
+    List<?> branches = getProjectBranches(projectKey);
+
+    String currentMainBranch = null;
+
+    for (Object item : branches) {
+        if (!(item instanceof Map<?, ?> branch)) {
+            continue;
+        }
+
+        String name = String.valueOf(branch.get("name"));
+
+        if (Boolean.TRUE.equals(branch.get("isMain"))) {
+            currentMainBranch = name;
+            break;
+        }
+    }
+
+    if (currentMainBranch == null) {
+        throw new IllegalStateException(
+                "SonarCloud main branch was not found for project: "
+                        + projectKey
+        );
+    }
+
+    if (defaultBranch.equals(currentMainBranch)) {
+        logger.info(
+                "SonarCloud main branch already matches GitHub default: {}",
+                defaultBranch
+        );
+        return;
+    }
+
+    try {
+        renameMainBranch(projectKey, defaultBranch);
+
+    } catch (RestClientResponseException exception) {
+
+        String errorBody = exception.getResponseBodyAsString();
+
+        boolean branchConflict =
+                errorBody != null
+                        && errorBody.toLowerCase(Locale.ROOT)
+                        .contains("already exists");
+
+        if (!branchConflict) {
+            throw new IllegalStateException(
+                    "Could not rename SonarCloud main branch. "
+                            + "HTTP status: " + exception.getStatusCode()
+                            + ", response: " + errorBody,
+                    exception
+            );
+        }
+
+        logger.warn(
+                "SonarCloud branch {} already exists. Checking whether "
+                        + "it is safe to remove the conflicting branch.",
+                defaultBranch
+        );
+
+        List<?> refreshedBranches = getProjectBranches(projectKey);
+
+        boolean targetBranchExists = false;
+        boolean targetBranchIsMain = false;
+
+        for (Object item : refreshedBranches) {
+            if (!(item instanceof Map<?, ?> branch)) {
+                continue;
+            }
+
+            if (defaultBranch.equals(
+                    String.valueOf(branch.get("name")))) {
+
+                targetBranchExists = true;
+                targetBranchIsMain =
+                        Boolean.TRUE.equals(branch.get("isMain"));
+
+                break;
+            }
+        }
+
+        if (!targetBranchExists) {
+            throw new IllegalStateException(
+                    "SonarCloud reported a branch conflict, but the "
+                            + "target branch was not found. No branch deleted.",
+                    exception
+            );
+        }
+
+        if (targetBranchIsMain) {
+            throw new IllegalStateException(
+                    "The target branch is already marked as main. "
+                            + "Refusing to delete it.",
+                    exception
+            );
+        }
+
+        // Delete only the verified non-main conflicting branch.
+        sonarQubeRestClient.post()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/project_branches/delete")
+                        .queryParam("project", projectKey)
+                        .queryParam("branch", defaultBranch)
+                        .build())
+                .retrieve()
+                .toBodilessEntity();
+
+        logger.info(
+                "Deleted conflicting non-main SonarCloud branch: {}",
+                defaultBranch
+        );
+
+        // Retry the main branch rename.
+        renameMainBranch(projectKey, defaultBranch);
+    }
+
+    // Verify the final SonarCloud main branch.
+    List<?> finalBranches = getProjectBranches(projectKey);
+
+    boolean alignmentVerified = false;
+
+    for (Object item : finalBranches) {
+        if (!(item instanceof Map<?, ?> branch)) {
+            continue;
+        }
+
+        if (Boolean.TRUE.equals(branch.get("isMain"))
+                && defaultBranch.equals(
+                        String.valueOf(branch.get("name")))) {
+
+            alignmentVerified = true;
+            break;
+        }
+    }
+
+    if (!alignmentVerified) {
+        throw new IllegalStateException(
+                "SonarCloud main branch alignment could not be verified. "
+                        + "Expected: " + defaultBranch
+        );
+    }
+
+    logger.info(
+            "SonarCloud main branch successfully aligned and verified: {}",
+            defaultBranch
+    );
+}
+
+private List<?> getProjectBranches(String projectKey) {
+
+    Map response = sonarQubeRestClient.get()
+            .uri(uriBuilder -> uriBuilder
+                    .path("/api/project_branches/list")
+                    .queryParam("project", projectKey)
+                    .build())
+            .retrieve()
+            .body(Map.class);
+
+    if (response == null
+            || !(response.get("branches") instanceof List<?> branches)) {
+
+        throw new IllegalStateException(
+                "Could not retrieve SonarCloud branches for project: "
+                        + projectKey
+        );
+    }
+
+    return branches;
+}
+
+private void renameMainBranch(
+        String projectKey,
+        String branchName) {
+
+    sonarQubeRestClient.post()
+            .uri(uriBuilder -> uriBuilder
+                    .path("/api/project_branches/rename")
+                    .queryParam("project", projectKey)
+                    .queryParam("name", branchName)
+                    .build())
+            .retrieve()
+            .toBodilessEntity();
+}
+
 
     public Path executeScan(
             Path workspace,

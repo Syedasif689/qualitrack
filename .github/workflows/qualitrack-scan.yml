@@ -8,6 +8,10 @@ on:
         description: "QualiTrack analysis ID"
         required: true
         type: string
+      default_branch:
+        description: "Default branch of the submitted repository"
+        required: true
+        type: string
       repository_url:
         description: "Public GitHub repository URL to analyze"
         required: true
@@ -39,6 +43,7 @@ jobs:
           REPOSITORY_URL: ${{ inputs.repository_url }}
           PROJECT_KEY: ${{ inputs.project_key }}
           PROJECT_NAME: ${{ inputs.project_name }}
+          DEFAULT_BRANCH: ${{ inputs.default_branch }}
         run: |
           if [[ ! "$ANALYSIS_ID" =~ ^[0-9]+$ ]]; then
             echo "Invalid analysis ID."
@@ -59,6 +64,10 @@ jobs:
             echo "Invalid project name."
             exit 1
           fi
+          if [[ ! "$DEFAULT_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "Invalid default branch."
+            exit 1
+          fi
 
       - name: Clone submitted repository
         id: clone
@@ -66,8 +75,9 @@ jobs:
         continue-on-error: true
         env:
           REPOSITORY_URL: ${{ inputs.repository_url }}
+          DEFAULT_BRANCH: ${{ inputs.default_branch }}
         run: |
-          git clone "$REPOSITORY_URL" source
+          git clone --branch "$DEFAULT_BRANCH" "$REPOSITORY_URL" source
           echo "Repository cloned successfully."
           echo "Files found: $(find source -type f | wc -l)"
           echo "Commit history:"
@@ -145,17 +155,33 @@ jobs:
           sonar.sources=.
           sonar.sourceEncoding=UTF-8
           EOF
+      
+      - name: Diagnose branch detection
+        if: steps.configure.outcome == 'success'
+        run: |
+          echo "Workflow repository: $GITHUB_REPOSITORY"
+          echo "Workflow branch: $GITHUB_REF"
+          echo "Workflow event: $GITHUB_EVENT_NAME"
+          echo "GitHub Actions: $GITHUB_ACTIONS"
+          echo "Cloned repository branch:"
+          git -C source branch --show-current
+          echo "Cloned repository commit:"
+          git -C source log -1 --oneline    
 
       - name: Run SonarCloud Analysis
         id: scan
         if: steps.configure.outcome == 'success'
         continue-on-error: true
-        uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
-        with:
-          projectBaseDir: source
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/source:/usr/src" \
+            -w /usr/src \
+            -e SONAR_TOKEN="$SONAR_TOKEN" \
+            -e SONAR_HOST_URL="$SONAR_HOST_URL" \
+            sonarsource/sonar-scanner-cli:latest
 
       - name: Report result to QualiTrack
         if: always()

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+
 @Component
 public class GitHubAnalysisCompletionWorker {
 
@@ -99,6 +100,7 @@ public class GitHubAnalysisCompletionWorker {
                     "SonarCloud processing completed for analysis ID: {}",
                     analysisId
             );
+           
 
             // Synchronize SonarCloud metrics.
             metricService.syncSonarQubeMetricsForWorker(
