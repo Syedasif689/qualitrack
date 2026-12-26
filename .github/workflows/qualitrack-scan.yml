@@ -67,9 +67,13 @@ jobs:
         env:
           REPOSITORY_URL: ${{ inputs.repository_url }}
         run: |
-          git clone --depth 1 "$REPOSITORY_URL" source
+          git clone "$REPOSITORY_URL" source
           echo "Repository cloned successfully."
           echo "Files found: $(find source -type f | wc -l)"
+          echo "Commit history:"
+          git -C source log -1 --oneline
+          echo "Shallow clone status:"
+          git -C source rev-parse --is-shallow-repository
 
       - name: Check repository size and file count
         id: size
