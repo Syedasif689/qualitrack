@@ -12,8 +12,23 @@ WORKDIR /app
 COPY qualitrack-backend/pom.xml .
 COPY qualitrack-backend/src ./src
 
-RUN mvn -B clean package -DskipTests
+# Configure Google's Maven Central mirror
+RUN mkdir -p /root/.m2 && \
+    printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">' \
+    '  <mirrors>' \
+    '    <mirror>' \
+    '      <id>google-maven-central</id>' \
+    '      <name>Google Maven Central Mirror</name>' \
+    '      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>' \
+    '      <mirrorOf>central</mirrorOf>' \
+    '    </mirror>' \
+    '  </mirrors>' \
+    '</settings>' \
+    > /root/.m2/settings.xml
 
+RUN mvn -B -s /root/.m2/settings.xml clean package -DskipTests
 
 # Stage 2: Runtime
 FROM eclipse-temurin:25-jre
