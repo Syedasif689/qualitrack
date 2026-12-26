@@ -181,7 +181,8 @@ jobs:
             -w /usr/src \
             -e SONAR_TOKEN="$SONAR_TOKEN" \
             -e SONAR_HOST_URL="$SONAR_HOST_URL" \
-            sonarsource/sonar-scanner-cli:latest
+            sonarsource/sonar-scanner-cli:latest \
+            -Dsonar.scanner.metadataFilePath=/usr/src/report-task.txt
 
       - name: Diagnose SonarCloud task file
         if: always()
@@ -190,20 +191,13 @@ jobs:
           echo "Checking scanner metadata..."
           echo "All report-task.txt files:"
           find "$GITHUB_WORKSPACE" -type f -name "report-task.txt" -print
-          
-          if [ -d source/.scannerwork ]; then
-            echo "Scanner directory exists."
-            ls -la source/.scannerwork
-          else
-            echo "Scanner directory does not exist."
-          fi
 
-          if [ -f source/.scannerwork/report-task.txt ]; then
-            echo "Report task file found:"
-            cat source/.scannerwork/report-task.txt
+          if [ -f source/report-task.txt ]; then
+           echo "Report task file found:"
+           cat source/report-task.txt
           else
-            echo "report-task.txt NOT FOUND"
-            find . -name report-task.txt -type f
+           echo "source/report-task.txt NOT FOUND"
+           find . -name report-task.txt -type f
           fi
 
       - name: Report result to QualiTrack
@@ -221,8 +215,8 @@ jobs:
         run: |
           TASK_ID=""
 
-          if [ -f source/.scannerwork/report-task.txt ]; then
-            TASK_ID=$(grep '^ceTaskId=' source/.scannerwork/report-task.txt | cut -d'=' -f2-)
+          if [ -f source/report-task.txt ]; then
+            TASK_ID=$(grep '^ceTaskId=' source/report-task.txt | cut -d'=' -f2-)
           fi
 
           SUCCESS=false
