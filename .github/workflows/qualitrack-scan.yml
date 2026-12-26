@@ -91,7 +91,6 @@ jobs:
             echo "Repository exceeds the 1000 MB limit."
             exit 1
           fi
-
       - name: Detect programming languages
         id: languages
         if: steps.size.outcome == 'success'
@@ -101,7 +100,7 @@ jobs:
           LANGUAGES=()
 
           has_files() {
-            find . -type f "$@" -print -quit | grep -q .
+            find . -type f \( "$@" \) -print -quit | grep -q .
           }
 
           has_files -iname '*.java' && LANGUAGES+=("Java")
