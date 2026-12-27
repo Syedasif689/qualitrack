@@ -113,4 +113,4 @@ Developed as a Final-Year B.Tech Computer Science and Engineering project.
 ![Analysis Results](screenshots/results.png)
 
 ## Recommendations
-![Recommendations] (screenshots/recommendations.png)
+![Recommendations](screenshots/recommendations.png)
