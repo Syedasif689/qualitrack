@@ -1,7 +1,7 @@
 
-/* =========================================================
-   QUALITRACK REGISTRATION — Spring Boot Integration
-========================================================= */
+// =========================================================
+// QUALITRACK REGISTRATION — EMAIL + GOOGLE AUTHENTICATION
+// =========================================================
 
 const $ = (id) => document.getElementById(id);
 
@@ -11,21 +11,37 @@ const API_BASE_URL =
         ? "http://localhost:8080/api"
         : "https://qualitrack-n0ku.onrender.com/api";
 
+const GOOGLE_CLIENT_ID =
+    "330540790233-r83mb85t27pnuue9hpj1i12lsp5vq7qr.apps.googleusercontent.com";
+
 $("currentYear").textContent = new Date().getFullYear();
 
 const registerForm = $("registerForm");
+const formMessage = $("formMessage");
+const googleButton = $("googleButton");
+
+// =========================================================
+// MESSAGE HANDLING
+// =========================================================
+
+function showMessage(message, type = "info") {
+    formMessage.textContent = message;
+    formMessage.className = `form-message ${type}`;
+}
 
 // =========================================================
 // PASSWORD VISIBILITY
 // =========================================================
 
 function attachPasswordToggle(inputId, buttonId) {
+
     const input = $(inputId);
     const button = $(buttonId);
 
     if (!input || !button) return;
 
     button.addEventListener("click", () => {
+
         const showing = input.type === "text";
 
         input.type = showing ? "password" : "text";
@@ -48,6 +64,7 @@ attachPasswordToggle("confirmPassword", "confirmToggle");
 // =========================================================
 
 function setError(inputId, errorId, message) {
+
     const input = $(inputId);
     const errorElement = $(errorId);
 
@@ -75,6 +92,7 @@ function isValidEmail(email) {
 // =========================================================
 
 function passwordScore(password) {
+
     let score = 0;
 
     if (password.length >= 8) score++;
@@ -91,6 +109,7 @@ function passwordScore(password) {
 }
 
 function updateStrength() {
+
     const password = $("password").value;
     const score = password ? passwordScore(password) : 0;
 
@@ -112,6 +131,7 @@ function updateStrength() {
     ];
 
     bars.forEach((bar, index) => {
+
         bar.style.background =
             index < score
                 ? colors[score - 1]
@@ -119,6 +139,7 @@ function updateStrength() {
     });
 
     if (label) {
+
         label.textContent = score
             ? labels[score - 1]
             : "No rating";
@@ -132,14 +153,77 @@ function updateStrength() {
 $("password").addEventListener("input", updateStrength);
 
 // =========================================================
-// REGISTRATION FORM SUBMISSION
+// SAVE GOOGLE AUTHENTICATION SESSION
+// =========================================================
+
+function saveUserSession(data) {
+
+    // Registration page has no Remember Me option.
+    // Use sessionStorage for the Google sign-up session.
+
+    localStorage.removeItem("qualitrackToken");
+    localStorage.removeItem("qualitrackUser");
+
+    sessionStorage.removeItem("qualitrackToken");
+    sessionStorage.removeItem("qualitrackUser");
+
+    sessionStorage.setItem("qualitrackToken", data.token);
+
+    sessionStorage.setItem(
+        "qualitrackUser",
+        JSON.stringify({
+            id: data.id,
+            fullName: data.fullName,
+            email: data.email,
+            role: data.role
+        })
+    );
+}
+
+// =========================================================
+// COMMON AUTHENTICATION RESPONSE HANDLER
+// =========================================================
+
+async function processAuthResponse(response) {
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid response received from the server.");
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.message ||
+            data.detail ||
+            "Authentication failed."
+        );
+    }
+
+    if (!data.token) {
+        throw new Error("No authentication token was returned.");
+    }
+
+    saveUserSession(data);
+
+    showMessage(
+        data.message || "Google sign-up successful!",
+        "success"
+    );
+
+    window.location.href = "dashboard.html";
+}
+
+// =========================================================
+// EMAIL REGISTRATION
 // =========================================================
 
 registerForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
-    // Clear previous errors
     const fields = {
         fullName: "nameError",
         email: "emailError",
@@ -152,9 +236,8 @@ registerForm.addEventListener("submit", async (event) => {
     });
 
     $("termsError").textContent = "";
-    $("formMessage").textContent = "";
+    formMessage.textContent = "";
 
-    // Read form values
     const name = $("fullName").value.trim();
     const email = $("email").value.trim().toLowerCase();
     const password = $("password").value;
@@ -164,6 +247,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     // Name validation
     if (name.length < 2 || name.length > 100) {
+
         setError(
             "fullName",
             "nameError",
@@ -175,6 +259,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     // Email validation
     if (!email) {
+
         setError(
             "email",
             "emailError",
@@ -184,6 +269,7 @@ registerForm.addEventListener("submit", async (event) => {
         valid = false;
 
     } else if (!isValidEmail(email) || email.length > 150) {
+
         setError(
             "email",
             "emailError",
@@ -201,6 +287,7 @@ registerForm.addEventListener("submit", async (event) => {
         !/[A-Z]/.test(password) ||
         !/\d/.test(password)
     ) {
+
         setError(
             "password",
             "passwordError",
@@ -212,6 +299,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     // Confirm password
     if (!confirmPassword) {
+
         setError(
             "confirmPassword",
             "confirmError",
@@ -221,6 +309,7 @@ registerForm.addEventListener("submit", async (event) => {
         valid = false;
 
     } else if (password !== confirmPassword) {
+
         setError(
             "confirmPassword",
             "confirmError",
@@ -232,6 +321,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     // Terms validation
     if (!$("acceptTerms").checked) {
+
         $("termsError").textContent =
             "Please accept the Terms of Service and Privacy Policy.";
 
@@ -240,7 +330,6 @@ registerForm.addEventListener("submit", async (event) => {
 
     if (!valid) return;
 
-    // Disable submit button
     const submitButton = registerForm.querySelector(
         'button[type="submit"]'
     );
@@ -249,18 +338,19 @@ registerForm.addEventListener("submit", async (event) => {
         submitButton.disabled = true;
     }
 
-    $("formMessage").textContent = "Creating your account...";
+    showMessage("Creating your account...", "info");
 
     try {
 
-        // Send registration request
         const response = await fetch(
             `${API_BASE_URL}/auth/register`,
             {
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
                     fullName: name,
                     email: email,
@@ -269,7 +359,6 @@ registerForm.addEventListener("submit", async (event) => {
             }
         );
 
-        // Read response safely
         const responseText = await response.text();
 
         console.log("Registration HTTP Status:", response.status);
@@ -281,13 +370,10 @@ registerForm.addEventListener("submit", async (event) => {
             try {
                 data = JSON.parse(responseText);
             } catch {
-                data = {
-                    message: responseText
-                };
+                data = { message: responseText };
             }
         }
 
-        // Handle unsuccessful response
         if (!response.ok) {
 
             if (response.status === 409) {
@@ -306,7 +392,7 @@ registerForm.addEventListener("submit", async (event) => {
 
             if (response.status === 403) {
                 throw new Error(
-                    "The backend rejected this request (403 Forbidden). Check Spring Security and CORS configuration."
+                    "The backend rejected this request. Check Spring Security and CORS."
                 );
             }
 
@@ -320,7 +406,7 @@ registerForm.addEventListener("submit", async (event) => {
                 throw new Error(
                     data.message ||
                     data.detail ||
-                    "A server error occurred. Check the backend console."
+                    "A server error occurred."
                 );
             }
 
@@ -331,22 +417,24 @@ registerForm.addEventListener("submit", async (event) => {
             );
         }
 
-        // Registration successful
-        $("formMessage").textContent =
+        showMessage(
             data.message ||
-            "Account created successfully! Please log in.";
+            "Account created successfully! Please log in.",
+            "success"
+        );
 
         registerForm.reset();
-
         updateStrength();
 
     } catch (error) {
 
         console.error("Registration error:", error);
 
-        $("formMessage").textContent =
+        showMessage(
             error.message ||
-            "Unable to connect to the backend server.";
+            "Unable to connect to the backend server.",
+            "error"
+        );
 
     } finally {
 
@@ -357,17 +445,125 @@ registerForm.addEventListener("submit", async (event) => {
 });
 
 // =========================================================
-// GOOGLE SIGN-UP PLACEHOLDER
+// GOOGLE SIGN-UP
 // =========================================================
 
-const googleButton = $("googleButton");
+async function handleGoogleCredential(googleResponse) {
 
-if (googleButton) {
-    googleButton.addEventListener("click", () => {
-        $("formMessage").textContent =
-            "Google sign-up will be enabled after OAuth integration.";
-    });
+    if (!$("acceptTerms").checked) {
+
+        showMessage(
+            "Please accept the Terms of Service and Privacy Policy before continuing.",
+            "error"
+        );
+
+        return;
+    }
+
+    showMessage("Verifying your Google account...", "info");
+
+    try {
+
+        if (!googleResponse || !googleResponse.credential) {
+            throw new Error("Google did not return a valid credential.");
+        }
+
+        const response = await fetch(
+            `${API_BASE_URL}/auth/google`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    credential: googleResponse.credential
+                })
+            }
+        );
+
+        await processAuthResponse(response);
+
+    } catch (error) {
+
+        console.error("Google sign-up error:", error);
+
+        showMessage(
+            error.message ||
+            "Google sign-up failed. Please try again.",
+            "error"
+        );
+    }
 }
+
+// =========================================================
+// GOOGLE IDENTITY SERVICES INITIALIZATION
+// =========================================================
+
+function initializeGoogleSignIn() {
+
+    if (
+        !window.google ||
+        !window.google.accounts ||
+        !window.google.accounts.id
+    ) {
+
+        showMessage(
+            "Google sign-up could not be loaded. Please refresh the page.",
+            "error"
+        );
+
+        return;
+    }
+
+    window.google.accounts.id.initialize({
+
+        client_id: GOOGLE_CLIENT_ID,
+
+        callback: handleGoogleCredential
+    });
+
+    window.google.accounts.id.renderButton(
+        googleButton,
+        {
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: "signup_with",
+            shape: "rectangular",
+            logo_alignment: "left",
+            width: 320
+        }
+    );
+}
+
+// =========================================================
+// LOAD GOOGLE IDENTITY SERVICES
+// =========================================================
+
+function loadGoogleIdentityServices() {
+
+    const script = document.createElement("script");
+
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+
+    script.onload = initializeGoogleSignIn;
+
+    script.onerror = () => {
+
+        showMessage(
+            "Unable to load Google sign-up. Check your internet connection.",
+            "error"
+        );
+    };
+
+    document.head.appendChild(script);
+}
+
+loadGoogleIdentityServices();
 
 // =========================================================
 // CLEAR FIELD ERRORS WHILE TYPING
@@ -397,3 +593,7 @@ if (googleButton) {
 $("acceptTerms").addEventListener("change", () => {
     $("termsError").textContent = "";
 });
+
+// =========================================================
+// END OF QUALITRACK REGISTRATION
+// =========================================================

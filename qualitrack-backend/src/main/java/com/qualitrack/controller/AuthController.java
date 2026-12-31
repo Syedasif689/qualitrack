@@ -3,8 +3,11 @@ package com.qualitrack.controller;
 
 import com.qualitrack.dto.request.LoginRequest;
 import com.qualitrack.dto.request.RegisterRequest;
+import com.qualitrack.dto.request.GoogleLoginRequest;
 import com.qualitrack.dto.response.AuthResponse;
+
 import com.qualitrack.service.AuthService;
+import com.qualitrack.service.GoogleAuthService;
 
 import jakarta.validation.Valid;
 
@@ -17,9 +20,14 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleAuthService googleAuthService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            GoogleAuthService googleAuthService) {
+
         this.authService = authService;
+        this.googleAuthService = googleAuthService;
     }
 
     // REGISTER
@@ -32,11 +40,21 @@ public class AuthController {
                 .body(authService.register(request));
     }
 
-    // LOGIN
+    // NORMAL LOGIN
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    // GOOGLE LOGIN
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> googleLogin(
+            @Valid @RequestBody GoogleLoginRequest request) {
+
+        return ResponseEntity.ok(
+                googleAuthService.login(request.credential())
+        );
     }
 }

@@ -1,6 +1,6 @@
 
 // =========================================================
-// QUALITRACK AUTH — connected to Spring Boot backend
+// QUALITRACK AUTH — EMAIL + GOOGLE LOGIN
 // =========================================================
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +10,9 @@ const API_BASE_URL =
     window.location.hostname === "127.0.0.1"
         ? "http://localhost:8080/api"
         : "https://qualitrack-n0ku.onrender.com/api";
+
+const GOOGLE_CLIENT_ID =
+    "330540790233-r83mb85t27pnuue9hpj1i12lsp5vq7qr.apps.googleusercontent.com";
 
 // =========================================================
 // INITIALIZATION
@@ -22,12 +25,14 @@ const passwordToggle = $("passwordToggle");
 const loginForm = $("loginForm");
 const formMessage = $("formMessage");
 const submitButton = loginForm.querySelector('button[type="submit"]');
+const googleButton = $("googleButton");
 
 // =========================================================
-// PASSWORD VISIBILITY TOGGLE
+// PASSWORD VISIBILITY
 // =========================================================
 
 passwordToggle.addEventListener("click", () => {
+
     const showing = passwordInput.type === "text";
 
     passwordInput.type = showing ? "password" : "text";
@@ -49,6 +54,7 @@ passwordToggle.addEventListener("click", () => {
 // =========================================================
 
 function setError(inputId, errorId, message) {
+
     const input = $(inputId);
     const error = $(errorId);
 
@@ -61,6 +67,7 @@ function setError(inputId, errorId, message) {
 }
 
 function clearErrors() {
+
     setError("email", "emailError", "");
     setError("password", "passwordError", "");
 
@@ -68,8 +75,8 @@ function clearErrors() {
 }
 
 function showMessage(message, type = "info") {
-    formMessage.textContent = message;
 
+    formMessage.textContent = message;
     formMessage.className = `form-message ${type}`;
 }
 
@@ -82,9 +89,11 @@ function isValidEmail(email) {
 }
 
 function validateForm(email, password) {
+
     let valid = true;
 
     if (!email) {
+
         setError(
             "email",
             "emailError",
@@ -94,6 +103,7 @@ function validateForm(email, password) {
         valid = false;
 
     } else if (!isValidEmail(email)) {
+
         setError(
             "email",
             "emailError",
@@ -104,6 +114,7 @@ function validateForm(email, password) {
     }
 
     if (!password) {
+
         setError(
             "password",
             "passwordError",
@@ -124,25 +135,18 @@ function saveUserSession(data) {
 
     const rememberMe = $("rememberMe").checked;
 
-    // Select storage based on Remember Me.
     const storage = rememberMe
         ? localStorage
         : sessionStorage;
 
-    // Remove previous authentication data.
     localStorage.removeItem("qualitrackToken");
     localStorage.removeItem("qualitrackUser");
 
     sessionStorage.removeItem("qualitrackToken");
     sessionStorage.removeItem("qualitrackUser");
 
-    // Store JWT.
-    storage.setItem(
-        "qualitrackToken",
-        data.token
-    );
+    storage.setItem("qualitrackToken", data.token);
 
-    // Store basic user information.
     storage.setItem(
         "qualitrackUser",
         JSON.stringify({
@@ -155,7 +159,47 @@ function saveUserSession(data) {
 }
 
 // =========================================================
-// LOGIN API INTEGRATION
+// COMMON AUTHENTICATION RESPONSE HANDLER
+// =========================================================
+
+async function processAuthResponse(response) {
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error(
+            "Invalid response received from the server."
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.message ||
+            data.detail ||
+            "Authentication failed."
+        );
+    }
+
+    if (!data.token) {
+        throw new Error(
+            "Authentication succeeded but no token was returned."
+        );
+    }
+
+    saveUserSession(data);
+
+    showMessage(
+        data.message || "Login successful! Opening dashboard...",
+        "success"
+    );
+
+    window.location.href = "dashboard.html";
+}
+
+// =========================================================
+// EMAIL + PASSWORD LOGIN
 // =========================================================
 
 loginForm.addEventListener("submit", async (event) => {
@@ -167,15 +211,11 @@ loginForm.addEventListener("submit", async (event) => {
     const email = $("email").value.trim();
     const password = passwordInput.value;
 
-    // Validate inputs.
     if (!validateForm(email, password)) {
         return;
     }
 
-    // Prevent multiple submissions.
-    if (submitButton) {
-        submitButton.disabled = true;
-    }
+    submitButton.disabled = true;
 
     showMessage("Signing in...", "info");
 
@@ -185,11 +225,9 @@ loginForm.addEventListener("submit", async (event) => {
             `${API_BASE_URL}/auth/login`,
             {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     email,
                     password
@@ -197,43 +235,7 @@ loginForm.addEventListener("submit", async (event) => {
             }
         );
 
-        // Safely parse backend response.
-        let data;
-
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error(
-                "Invalid response received from the server."
-            );
-        }
-
-        // Handle backend errors.
-        if (!response.ok) {
-            throw new Error(
-                data.message ||
-                data.detail ||
-                "Invalid email or password."
-            );
-        }
-
-        // Ensure JWT exists.
-        if (!data.token) {
-            throw new Error(
-                "Login succeeded but no authentication token was returned."
-            );
-        }
-
-        // Save token and user information.
-        saveUserSession(data);
-
-        showMessage(
-            data.message || "Login successful! Opening dashboard...",
-            "success"
-        );
-
-        // Redirect to dashboard.
-        window.location.href = "dashboard.html";
+        await processAuthResponse(response);
 
     } catch (error) {
 
@@ -246,24 +248,114 @@ loginForm.addEventListener("submit", async (event) => {
 
     } finally {
 
-        if (submitButton) {
-            submitButton.disabled = false;
-        }
+        submitButton.disabled = false;
     }
 });
 
 // =========================================================
-// GOOGLE OAUTH PLACEHOLDER
+// GOOGLE ID TOKEN AUTHENTICATION
 // =========================================================
 
-$("googleButton").addEventListener("click", () => {
+async function handleGoogleCredential(googleResponse) {
 
-    showMessage(
-        "Google sign-in will be enabled after OAuth integration.",
-        "info"
+    showMessage("Verifying your Google account...", "info");
+
+    try {
+
+        if (!googleResponse || !googleResponse.credential) {
+            throw new Error("Google did not return a valid credential.");
+        }
+
+        const response = await fetch(
+            `${API_BASE_URL}/auth/google`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    credential: googleResponse.credential
+                })
+            }
+        );
+
+        await processAuthResponse(response);
+
+    } catch (error) {
+
+        console.error("Google login error:", error);
+
+        showMessage(
+            error.message || "Google sign-in failed. Please try again.",
+            "error"
+        );
+    }
+}
+
+// =========================================================
+// GOOGLE IDENTITY SERVICES INITIALIZATION
+// =========================================================
+
+function initializeGoogleSignIn() {
+
+    if (!window.google || !window.google.accounts ||
+        !window.google.accounts.id) {
+
+        showMessage(
+            "Google sign-in could not be loaded. Please refresh the page.",
+            "error"
+        );
+
+        return;
+    }
+
+    window.google.accounts.id.initialize({
+
+        client_id: GOOGLE_CLIENT_ID,
+
+        callback: handleGoogleCredential
+
+    });
+
+    window.google.accounts.id.renderButton(
+        googleButton,
+        {
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: "continue_with",
+            shape: "rectangular",
+            logo_alignment: "left",
+            width: 320
+        }
     );
+}
 
-});
+// =========================================================
+// LOAD GOOGLE IDENTITY SERVICES
+// =========================================================
+
+function loadGoogleIdentityServices() {
+
+    const script = document.createElement("script");
+
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+
+    script.onload = initializeGoogleSignIn;
+
+    script.onerror = () => {
+        showMessage(
+            "Unable to load Google sign-in. Check your internet connection.",
+            "error"
+        );
+    };
+
+    document.head.appendChild(script);
+}
+
+loadGoogleIdentityServices();
 
 // =========================================================
 // CLEAR VALIDATION ERRORS WHILE TYPING
@@ -280,9 +372,7 @@ $("googleButton").addEventListener("click", () => {
         if ($(errorId).textContent) {
             setError(id, errorId, "");
         }
-
     });
-
 });
 
 // =========================================================
